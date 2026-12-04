@@ -80,7 +80,9 @@ test('Trafic : modes de regroupement, pagination et arrivées/départs', async (
 });
 
 test('Retards : distribution, médiane et export CSV filtré', async ({ page, request }) => {
+  const airlineResponse = requestOn(page, 'airlines/performance');
   await page.goto('/#delays');
+  expect((await airlineResponse).ok()).toBe(true);
   const total = await json(request, overview);
   const delays = await json(request,'/api/v1/delays');
   expect(Object.values(delays.distribution).reduce((a,b)=>a+b,0)).toBe(total.known_delay);

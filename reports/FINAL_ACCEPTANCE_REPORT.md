@@ -34,6 +34,10 @@ Les changements concernent `flight/`, `web/`, `tests/`, `scripts/`, les fichiers
 
 La collecte continue dépend de l'accès OpenSky, de son quota et de la couverture ADS-B. La géographie embarquée permet de visualiser les données déjà disponibles. Le volume testé couvre trois mois réels. Une année et un test hors de cette période restent à examiner pour étudier la généralisation. Le scénario de soutenance et ses questions techniques figurent dans [le rapport de réalisation](../RAPPORT.md).
 
+## Variante Docker
+
+Le déploiement Compose sépare React, FastAPI, le collecteur et le consommateur Spark. Il réutilise le snapshot historique et le modèle sauvegardés sous Windows. Les activités batch et apprentissage sont déclenchées à la demande. Voir [la recette Docker](DOCKER_DEPLOYMENT_REPORT.md) et [la publication GitHub](GITHUB_PUBLICATION_REPORT.md).
+
 ## Lancement
 
 Depuis la racine dans PowerShell :

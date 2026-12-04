@@ -2,6 +2,71 @@
 
 Application locale d’analyse du trafic historique BTS, d’estimation des retards et de consultation des observations OpenSky. Le [rapport](RAPPORT.md) détaille les exigences, l’architecture et la validation.
 
+## Démarrage rapide avec Docker
+
+Docker Engine avec Compose suffit. Sur Windows, utiliser Docker Desktop en mode conteneurs Linux. Copier `.env.example` vers `.env` si un réglage doit être modifié.
+
+```sh
+git clone git@github.com:aMiNe-eLKaRMi/FLIGHT_ANALYTICS.git
+cd FLIGHT_ANALYTICS
+docker compose up -d --build --wait
+```
+
+Ouvrir [le tableau de bord](http://localhost:18427/) ou [OpenAPI](http://localhost:18427/docs). Un dossier `data/` déjà préparé est réutilisé automatiquement. Sur un clone vierge, préparer les données et le modèle une fois :
+
+```sh
+docker compose build tools
+docker compose run --rm tools python -m flight.collect airports
+docker compose run --rm tools python -m flight.collect bts 2025 1
+docker compose run --rm tools python -m flight.collect bts 2025 2
+docker compose run --rm tools python -m flight.collect bts 2025 3
+docker compose run --rm batch
+docker compose run --rm train
+docker compose run --rm tools python -m flight.stream --simulate
+```
+
+Sous Linux, créer `data/` avant le démarrage et configurer `FLIGHT_UID` et `FLIGHT_GID` avec les valeurs de `id -u` et `id -g` si le montage doit être accessible à l'utilisateur courant. Pour le mode Live, fournir son JSON OAuth2 local au chemin `OPENSKY_CREDENTIALS_FILE`. Le profil monte ce fichier en lecture seule dans le collecteur.
+
+```sh
+docker compose --profile live up -d --build --wait
+docker compose --profile live ps
+docker compose --profile live logs --tail 100 collector streaming
+docker compose stop collector streaming
+docker compose --profile live down
+```
+
+Le checkpoint Linux se trouve dans `data/docker-live/checkpoint`. Si 18427 est occupé, arrêter le serveur Windows ou modifier `FLIGHT_PORT`. Pour un essai parallèle, fournir un autre port et un autre dossier de données. Sur Docker Desktop, l'API prépare au démarrage une copie locale de la base historique immuable. Le premier démarrage sur un gros snapshot peut prendre plus longtemps quand le disque Windows est sollicité. Les analyses suivantes évitent les lectures SQLite aléatoires à travers le montage. Les données BTS du premier trimestre et les modèles ne sont pas distribués par Git. Les chiffres du rapport décrivent le snapshot vérifié.
+
+```sh
+docker compose --profile tools run --rm tools python -m unittest discover -s tests -v
+docker compose --profile tools run --rm tools python scripts/test_spark.py
+docker compose --profile tools run --rm tools python scripts/smoke.py http://web:8080
+docker compose --profile tools run --rm tools python scripts/verify_container.py
+```
+
+GitHub Actions construit les images et teste un échantillon déterministe en conteneurs, sans identifiants personnels. La recette complète utilise les données réelles et le profil Live. Voir le [rapport Docker](reports/DOCKER_DEPLOYMENT_REPORT.md) et le [rapport de publication](reports/GITHUB_PUBLICATION_REPORT.md).
+
+![Vue d’ensemble de Flight Analytics exécutée dans Docker](reports/screenshots/docker/1440x900/overview.png)
+
+## Architecture et structure
+
+```mermaid
+flowchart LR
+    BTS[BTS et OurAirports] --> Batch[Spark batch ponctuel]
+    Batch --> Parquet[(Parquet)]
+    Batch --> SQLite[(SQLite)]
+    Parquet --> Train[MLlib ponctuel]
+    Train --> Model[Modèle et métriques]
+    OpenSky --> Collector[Collecteur OAuth2]
+    Collector --> Stream[Structured Streaming]
+    Stream --> SQLite
+    SQLite --> API[FastAPI]
+    Model --> API
+    API --> Web[Nginx et React]
+```
+
+`flight/` contient les pipelines et l'API. `web/` contient React et Playwright. `docker/` contient les images et le proxy. `scripts/` et `tests/` contiennent la préparation et les vérifications. Le [rapport](RAPPORT.md) présente les 1 645 503 vols vérifiés, le F1 de 0,3525 et l'AUC ROC de 0,6171. La prédiction reste expérimentale.
+
 ## Démarrage sous Windows
 
 ```powershell
