@@ -38,6 +38,7 @@ jobs:
       - name: Test Python, Spark and GraphFrames
         run: |
           docker compose run --rm tools python -m compileall -q flight scripts tests
+          docker compose run --rm tools sh -ec 'python -m pip install --target /tmp/lint ruff==0.16.4 && PYTHONPATH=/tmp/lint python -m ruff check flight scripts tests'
           docker compose run --rm tools python -m unittest discover -s tests -v
           docker compose run --rm tools python scripts/test_spark.py
           docker compose run --rm tools python scripts/ci_fixture.py

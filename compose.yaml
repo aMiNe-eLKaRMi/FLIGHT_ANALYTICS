@@ -69,6 +69,7 @@ services:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health',timeout=3)"]
       interval: 15s
       timeout: 5s
+      start_period: 120s
       retries: 5
     restart: unless-stopped
     cpus: 2

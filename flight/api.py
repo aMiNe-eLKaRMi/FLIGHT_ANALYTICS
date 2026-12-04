@@ -5,7 +5,7 @@ import os
 import re
 import shutil
 import sqlite3
-from contextlib import closing
+from contextlib import asynccontextmanager, closing
 from datetime import date, datetime, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -17,12 +17,26 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from .common import DATA, LIVE_SERVING, ROOT
 from .features import inputs, legacy_score
 from .features import probability as portable_probability
 
-app = FastAPI(title="Flight Analytics", version="1.0")
+
+@asynccontextmanager
+async def lifespan(app):
+    if SNAPSHOT_CACHE:
+        metadata = read_json(SERVING / "current.json")
+        run = metadata.get("run", "") if metadata else ""
+        if isinstance(run, str) and re.fullmatch(r"[0-9a-f]{32}", run):
+            source = SERVING / f"{run}.sqlite"
+            if source.is_file():
+                await run_in_threadpool(local_snapshot, source)
+    yield
+
+
+app = FastAPI(title="Flight Analytics", version="1.0", lifespan=lifespan)
 P = "/api/v1"
 SERVING = DATA / "serving"
 SNAPSHOT_CACHE = os.environ.get("FLIGHT_SQLITE_CACHE")
