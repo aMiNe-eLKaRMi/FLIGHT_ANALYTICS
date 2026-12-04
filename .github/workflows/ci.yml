@@ -1,0 +1,55 @@
+name: Flight Analytics CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FLIGHT_PORT: 18427
+      FLIGHT_DATA_DIR: ./data-ci
+      FLIGHT_SPARK_MASTER: local[2]
+      SPARK_TASK_MASTER: local[2]
+      SPARK_TASK_MEMORY: 2g
+      FLIGHT_URL: http://127.0.0.1:18427
+      FLIGHT_PLAYWRIGHT_OUTPUT: ../data-ci/playwright
+      FLIGHT_PLAYWRIGHT_REPORT: ../data-ci/playwright-results.json
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.3
+      - name: Prepare writable isolated data
+        run: |
+          mkdir -p data-ci
+          echo "FLIGHT_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "FLIGHT_GID=$(id -g)" >> "$GITHUB_ENV"
+      - name: Validate Compose and build all images
+        run: |
+          docker compose --profile live --profile tools config --quiet
+          docker compose build web api tools
+      - name: Test Python, Spark and GraphFrames
+        run: |
+          docker compose run --rm tools python -m compileall -q flight scripts tests
+          docker compose run --rm tools python -m unittest discover -s tests -v
+          docker compose run --rm tools python scripts/test_spark.py
+          docker compose run --rm tools python scripts/ci_fixture.py
+          docker compose run --rm batch python -m flight.batch --source Simulation
+      - name: Start application
+        run: docker compose up -d --wait --wait-timeout 120
+      - name: Run a Chromium integration test
+        run: |
+          npm install -g pnpm@11.25.0
+          pnpm --dir web install --frozen-lockfile
+          pnpm --dir web exec playwright install --with-deps chromium
+          pnpm --dir web exec playwright test ci.spec.js
+      - name: Stop containers
+        if: always()
+        run: docker compose down

@@ -1,0 +1,143 @@
+name: flight-analytics
+
+x-runtime: &runtime
+  init: true
+  user: "${FLIGHT_UID:-10001}:${FLIGHT_GID:-10001}"
+  stop_grace_period: 60s
+  networks: [flight]
+
+x-data: &data
+  type: bind
+  source: ${FLIGHT_DATA_DIR:-./data}
+  target: /data
+
+x-environment: &environment
+  FLIGHT_DATA: /data
+  FLIGHT_STREAM_ROOT: /data/docker-live
+  FLIGHT_LIVE_SERVING: /data/docker-live/serving
+
+x-spark: &spark
+  <<: *runtime
+  image: flight-analytics-spark:4.2.0
+  build:
+    context: .
+    dockerfile: docker/api.Dockerfile
+    target: spark
+  environment:
+    <<: *environment
+    FLIGHT_SPARK_MASTER: ${SPARK_TASK_MASTER:-local[6]}
+    FLIGHT_SPARK_MEMORY: ${SPARK_TASK_MEMORY:-7g}
+  volumes: [*data]
+  cpus: 8
+  mem_limit: 10g
+
+services:
+  web:
+    <<: *runtime
+    user: "101:101"
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    ports:
+      - "127.0.0.1:${FLIGHT_PORT:-18427}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    cpus: 1
+    mem_limit: 128m
+
+  api:
+    <<: *runtime
+    image: flight-analytics-api:local
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: api
+    environment:
+      <<: *environment
+      FLIGHT_SQLITE_CACHE: /tmp/flight-snapshots
+    volumes:
+      - <<: *data
+        read_only: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    cpus: 2
+    mem_limit: 512m
+
+  batch:
+    <<: *spark
+    profiles: [tools]
+    command: ["python", "-m", "flight.batch"]
+
+  train:
+    <<: *spark
+    profiles: [tools]
+    command: ["python", "-m", "flight.optimize"]
+
+  tools:
+    <<: *spark
+    profiles: [tools]
+    command: ["python", "-m", "unittest", "discover", "-s", "tests"]
+
+  streaming:
+    <<: *spark
+    profiles: [live]
+    command: ["python", "-m", "flight.container_live", "stream"]
+    environment:
+      <<: *environment
+      FLIGHT_SPARK_MASTER: local[3]
+      FLIGHT_SPARK_MEMORY: 2g
+    healthcheck:
+      test: ["CMD", "python", "-m", "flight.container_live", "check-stream"]
+      interval: 20s
+      timeout: 5s
+      start_period: 60s
+      retries: 4
+    restart: unless-stopped
+    cpus: 4
+    mem_limit: 4g
+
+  collector:
+    <<: *runtime
+    image: flight-analytics-api:local
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: api
+    profiles: [live]
+    command: ["python", "-m", "flight.container_live", "collect"]
+    environment:
+      <<: *environment
+      OPENSKY_CREDENTIALS: /run/secrets/opensky.json
+      OPENSKY_INTERVAL: ${OPENSKY_INTERVAL:-120}
+      OPENSKY_BBOX: ${OPENSKY_BBOX:-30 -10 36 -4}
+    volumes: [*data]
+    secrets:
+      - source: opensky
+        target: opensky.json
+    healthcheck:
+      test: ["CMD", "python", "-m", "flight.container_live", "check-collector"]
+      interval: 30s
+      timeout: 5s
+      start_period: 45s
+      retries: 4
+    restart: unless-stopped
+    cpus: 1
+    mem_limit: 256m
+
+networks:
+  flight:
+
+secrets:
+  opensky:
+    file: ${OPENSKY_CREDENTIALS_FILE:-./credentials.json}

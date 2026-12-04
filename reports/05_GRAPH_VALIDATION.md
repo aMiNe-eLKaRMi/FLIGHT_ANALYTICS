@@ -1,0 +1,7 @@
+# Validation du réseau aérien
+
+GraphFrames construit le graphe orienté dans `flight/batch.py`. Les sommets sont les codes distincts apparaissant dans les arêtes et les arêtes sont les paires départ-arrivée hors boucles. Leur poids correspond au nombre de vols historiques et les degrés mesurent les liaisons entrantes et sortantes distinctes. Les sorties sont conservées en Parquet et les degrés sont servis en SQLite.
+
+`scripts/verify_data.py` a reparcouru les CSV avec la bibliothèque standard Python et recalculé chaque poids orienté, ainsi que les deux degrés des 333 hubs. Le contrôle a réussi sur l'intégralité des données avec 5 914 liaisons dans l'agrégat de consultation. Le calcul indépendant a pris 28,632 s. Le changement du code historique de l’aéroport de West Palm Beach est documenté par le gestionnaire et par la publication FAA historique. [Annonce officielle de l’aéroport](https://www.pbia.org/articles/post/president-donald-j-trump-international-airport-name-change-takes-effect/) · [AIP FAA, Florida](https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part3_ad_2.0_florida.html). Le classement GraphFrames porte sur le snapshot complet. La carte et le tableau des liaisons réagissent aux filtres et proposent une recherche IATA/ICAO.
+
+Windows a reproduit le verrouillage de JAR temporaires pendant l'arrêt de Spark après publication. Cette réserve de nettoyage ne rend pas les fichiers publiés incohérents. Le diagnostic reste ouvert. Aucun module GraphX n'est exécuté. La technologie GraphFrames reste soumise à la validation pédagogique.

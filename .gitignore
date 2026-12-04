@@ -1,0 +1,16 @@
+credentials.json
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+conda-env/
+.pytest_cache/
+.ruff_cache/
+data/
+data-ci/
+__pycache__/
+*.pyc
+node_modules/
+web/dist/
+*.log
