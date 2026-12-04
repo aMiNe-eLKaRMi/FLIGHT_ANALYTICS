@@ -25,7 +25,7 @@ docker compose run --rm train
 docker compose run --rm tools python -m flight.stream --simulate
 ```
 
-Sous Linux, créer `data/` avant le démarrage et configurer `FLIGHT_UID` et `FLIGHT_GID` avec les valeurs de `id -u` et `id -g` si le montage doit être accessible à l'utilisateur courant. Pour le mode Live, fournir son JSON OAuth2 local au chemin `OPENSKY_CREDENTIALS_FILE`. Le profil monte ce fichier en lecture seule dans le collecteur.
+Sous Linux, préparer le dossier de données pour le compte non privilégié de l’image avec `sudo install -d -o 10001 -g 10001 -m 0755 data` sur un clone vierge. Spark attend un UID qui correspond à un compte Linux dans l’image. Pour le mode Live, fournir son JSON OAuth2 local au chemin `OPENSKY_CREDENTIALS_FILE`. Sur Linux, rendre une copie dédiée lisible par l’UID 10001 uniquement. Le collecteur monte cette copie en lecture seule.
 
 ```sh
 docker compose --profile live up -d --build --wait

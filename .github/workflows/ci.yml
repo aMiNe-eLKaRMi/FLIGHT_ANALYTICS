@@ -19,8 +19,8 @@ jobs:
       SPARK_TASK_MASTER: local[2]
       SPARK_TASK_MEMORY: 2g
       FLIGHT_URL: http://127.0.0.1:18427
-      FLIGHT_PLAYWRIGHT_OUTPUT: ../data-ci/playwright
-      FLIGHT_PLAYWRIGHT_REPORT: ../data-ci/playwright-results.json
+      FLIGHT_PLAYWRIGHT_OUTPUT: ${{ runner.temp }}/flight-playwright
+      FLIGHT_PLAYWRIGHT_REPORT: ${{ runner.temp }}/flight-playwright-results.json
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -28,9 +28,7 @@ jobs:
           node-version: 24.22.3
       - name: Prepare writable isolated data
         run: |
-          mkdir -p data-ci
-          echo "FLIGHT_UID=$(id -u)" >> "$GITHUB_ENV"
-          echo "FLIGHT_GID=$(id -g)" >> "$GITHUB_ENV"
+          sudo install -d -o 10001 -g 10001 -m 0755 data-ci
       - name: Validate Compose and build all images
         run: |
           docker compose --profile live --profile tools config --quiet
