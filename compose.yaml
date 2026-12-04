@@ -28,8 +28,8 @@ x-spark: &spark
     FLIGHT_SPARK_MASTER: ${SPARK_TASK_MASTER:-local[6]}
     FLIGHT_SPARK_MEMORY: ${SPARK_TASK_MEMORY:-7g}
   volumes: [*data]
-  cpus: 8
-  mem_limit: 10g
+  cpus: ${SPARK_TASK_CPUS:-4}
+  mem_limit: ${SPARK_TASK_LIMIT:-10g}
 
 services:
   web:
@@ -105,7 +105,7 @@ services:
       start_period: 60s
       retries: 4
     restart: unless-stopped
-    cpus: 4
+    cpus: ${SPARK_LIVE_CPUS:-2}
     mem_limit: 4g
 
   collector:

@@ -42,14 +42,25 @@ def main():
         path = entry.strip()
         if BLOCKED.search(path) or (args.exclude_course_pdf and path == "Cahier_des_charges_Flight_Analytics.pdf"):
             raise SystemExit(f"Publication bloquée : fichier exclu dans l’historique ({path}).")
-    for entry in git("rev-list", "--objects", args.ref).splitlines():
-        object_id, separator, name = entry.partition(b" ")
-        if separator and git("cat-file", "-t", object_id.decode()).strip() == b"blob":
-            blob = git("cat-file", "blob", object_id.decode())
-            if SECRET_MARKERS.search(blob) or any(token in blob for token in tokens):
-                raise SystemExit("Publication bloquée : valeur active trouvée dans un objet Git.")
-            if len(blob) > 10 * 1024 * 1024:
-                raise SystemExit(f"Publication bloquée : fichier > 10 Mio ({os.fsdecode(name)}).")
+    with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as reader:
+        try:
+            for entry in git("rev-list", "--objects", args.ref).splitlines():
+                object_id, separator, name = entry.partition(b" ")
+                if not separator:
+                    continue
+                reader.stdin.write(object_id + b"\n")
+                reader.stdin.flush()
+                _, kind, length = reader.stdout.readline().split()
+                size = int(length)
+                if kind == b"blob" and size > 10 * 1024 * 1024:
+                    raise SystemExit(f"Publication bloquée : fichier > 10 Mio ({os.fsdecode(name)}).")
+                data = reader.stdout.read(size)
+                if len(data) != size or reader.stdout.read(1) != b"\n":
+                    raise RuntimeError("Objet Git tronqué pendant l’audit.")
+                if kind == b"blob" and (SECRET_MARKERS.search(data) or any(token in data for token in tokens)):
+                    raise SystemExit("Publication bloquée : secret potentiel trouvé dans un objet Git.")
+        finally:
+            reader.stdin.close()
     print("Historique de publication contrôlé : chemins exclus, taille et valeurs OpenSky disponibles.")
 
 

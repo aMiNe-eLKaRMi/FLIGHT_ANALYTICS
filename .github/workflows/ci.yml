@@ -18,6 +18,8 @@ jobs:
       FLIGHT_SPARK_MASTER: local[2]
       SPARK_TASK_MASTER: local[2]
       SPARK_TASK_MEMORY: 2g
+      SPARK_TASK_CPUS: 2
+      SPARK_TASK_LIMIT: 3g
       FLIGHT_URL: http://127.0.0.1:18427
       FLIGHT_PLAYWRIGHT_OUTPUT: ${{ runner.temp }}/flight-playwright
       FLIGHT_PLAYWRIGHT_REPORT: ${{ runner.temp }}/flight-playwright-results.json
