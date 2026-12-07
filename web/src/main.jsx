@@ -107,7 +107,7 @@ function Table({ rows, columns }) {
 function MapView({ routes, points, onAirport }) {
   const host = useRef(null);
   useEffect(() => {
-    const map = L.map(host.current, { scrollWheelZoom: false, zoomSnap: .5 }).setView([38, -25], 3);
+    const map = L.map(host.current, { scrollWheelZoom: false, zoomSnap: .5, zoomAnimation: false }).setView([38, -25], 3);
     L.geoJSON(feature(world, world.objects.land), {
       interactive: false, style: { color: '#7c9ab2', weight: 1, fillColor: '#cadce7', fillOpacity: 1 },
       attribution: '<a href="https://www.naturalearthdata.com/">Natural Earth</a>',
@@ -149,7 +149,10 @@ function MapView({ routes, points, onAirport }) {
       }).addTo(layer).bindTooltip(label(title)).bindPopup(label(title));
     }
     if (layer.getLayers().length) map.fitBounds(layer.getBounds(), { padding: [25, 25], maxZoom: 7 });
-    return () => map.remove();
+    return () => {
+      map.stop();
+      map.remove();
+    };
   }, [routes, points, onAirport]);
   return <div className="map" ref={host} aria-label={routes ? 'Carte interactive des liaisons' : 'Carte interactive des aéronefs'}/>;
 }

@@ -42,3 +42,45 @@ docker compose --profile live down
 ```
 
 Les tests et les mesures effectués sont consignés dans les rapports de recette. La conformité pédagogique de GraphFrames et SQLite ne change pas avec le déploiement.
+
+## Revalidation locale du 7 décembre 2026
+
+Cette revalidation a été exécutée depuis le checkout Windows avec Docker Desktop/WSL2. Le dossier `data/` était vide et aucun `credentials.json` OpenSky n’a été trouvé dans le profil Windows. Le snapshot BTS de 1 645 503 vols et le modèle antérieur n’étaient donc pas disponibles dans ce checkout. Aucun historique n’a été téléchargé, aucune donnée historique n’a été supprimée et aucun modèle existant n’a été remplacé. Pour vérifier les traitements, un jeu CI synthétique isolé de 1 280 vols a été créé sous `data-ci/`; tous les résultats ci-dessous le désignent comme simulation.
+
+Les images `flight-analytics-web:latest` (91,8 Mo), `flight-analytics-api:local` (224 Mo) et `flight-analytics-spark:4.2.0` (1,58 Go) ont été construites. Le premier build Spark a pris environ 18 minutes, dominé par le téléchargement de PySpark 4.2.0 (450 Mo). Le build chaud du web s’est achevé en quelques secondes. Les services disponibles `web`, `api` et `streaming` sont restés healthy après un cycle `docker compose --profile live down`, puis `up` des services principaux et du streaming. Ce cycle n’a utilisé ni `-v` ni ne supprimé les données bind-mountées : les 1 280 vols, cinq fenêtres de flux, les deux événements de la fenêtre de continuité et le modèle synthétique étaient toujours disponibles après redémarrage.
+
+| Mesure après redémarrage | Résultat observé |
+|---|---:|
+| `web` | healthy, 19,9 Mio / limite 128 Mio, CPU 0 % |
+| `api` | healthy, 36,3 Mio / limite 512 Mio, CPU 0,13 % |
+| `streaming` | healthy, 428,3 Mio / limite 4 Gio, CPU 0,27 % |
+| GPU | non utilisé |
+| Jeu de données temporaire `data-ci/` | 392 011 octets, 203 fichiers |
+| Espace libre sur C: au relevé | 744,22 Gio |
+| Démarrage chaud après recréation | API/web healthy en environ 30 s; streaming healthy en environ 10 s |
+
+Seul Nginx publie un port, lié à `127.0.0.1:18427`; l’API reste sur le réseau Compose. Aucun port public, tunnel ou service d’hébergement n’a été créé. Docker Desktop a fourni 24 CPU logiques et 15,2 Gio de RAM au moteur pendant la recette.
+
+Le benchmark HTTP dans le réseau Compose (12 mesures par route, après la mesure initiale) a relevé les médianes suivantes : `/overview` 8,50 ms (p95 12,02 ms), `/routes?limit=30` 7,17 ms (p95 9,81 ms), `/airlines/performance` 8,50 ms (p95 11,65 ms) et `/stream/status` 18,90 ms (p95 20,26 ms). Ces chiffres concernent uniquement l’échantillon synthétique.
+
+### Vérifications rejouées dans Docker
+
+- `compileall` a réussi avec `PYTHONPYCACHEPREFIX=/tmp/flight-pycache`. La commande CI initiale échouait car l’utilisateur non privilégié ne pouvait pas écrire dans `/app/__pycache__`; le workflow a été corrigé.
+- Les 12 tests Python ont réussi. Les trois scénarios de `scripts/test_spark.py` ont validé les entrées, le watermark et la reprise d’un checkpoint.
+- Le batch du jeu synthétique a produit 1 280 lignes, avec SQL, RDD et GraphFrames. L’entraînement MLlib a comparé la régression logistique, l’arbre et la forêt et a enregistré le modèle gagnant dans `data-ci/`.
+- `scripts/verify_container.py` a relu les Parquet et le modèle dans Linux, puis comparé 30 prédictions du modèle Spark avec l’API : écart absolu maximal **0**. `scripts/smoke.py` a validé le frontend, les endpoints historiques, filtres, export, graphe, prédiction et fenêtres streaming.
+- Ruff 0.16.4 a réussi avec `EXE002` ignoré : le montage Windows rend les sources exécutables dans le conteneur malgré le mode Git non exécutable. Le cache Ruff a été redirigé vers `/tmp` dans le workflow CI.
+- Le conteneur `streaming` Structured Streaming a tourné en continu, est resté healthy et a traité un nouvel événement synthétique. L’interface Live a affiché la fenêtre qui est passée de 1 à 2 événements sans rechargement de page. Les données persistées ont survécu au redémarrage du conteneur.
+- Dans Chromium, les sept pages ont été ouvertes. Les filtres Overview ont ramené l’échantillon à 440 vols; les six regroupements Trafic et la pagination, le graphique et filtre Retards, une prédiction MLlib et le rejet d’aéroports identiques, le filtre de zone Live, la recherche d’aéroport et le zoom Réseau, l’export CSV, les compteurs Qualité, le thème persistant et les sept liens de navigation mobile ont été exercés. Les quatre résolutions demandées ont été contrôlées sur chacune des sept pages, soit 28 mesures sans débordement après stabilisation de la mise en page.
+- Dans le navigateur Playwright avec l’échantillon déjà en cache, les transitions vers les sept pages jusqu’à la fin de leur état de chargement ont pris 22 ms (Overview), puis de 119 à 130 ms pour les six autres pages. Il s’agit de temps observés sur le jeu simulé, pas d’une mesure de démarrage à froid.
+- Cette navigation a mis en évidence une erreur Leaflet après un zoom suivi d’un changement de page. Le nettoyage arrête maintenant l’animation et les transitions de zoom sont désactivées pour cette carte. Après reconstruction, le même scénario n’a généré aucune nouvelle erreur de console. Des captures de l’interface desktop et mobile ont été observées dans le navigateur; l’archive antérieure est conservée sous `reports/screenshots/docker/`.
+
+La suite Playwright Test complète de 16 scénarios n’a pas été relancée comme runner : l’image Chromium dédiée était trop lente à télécharger. Les interactions ci-dessus ont été conduites dans le navigateur via les locators Playwright disponibles. Les scénarios qui requièrent des positions OpenSky authentiques n’étaient pas validables sans identifiants. Les rapports précédents consignent la recette complète antérieure, mais cette revalidation ne prétend pas la reproduire.
+
+### Identifiants, données réelles et publication
+
+Le collecteur `collector` n’a pas été démarré : aucun fichier local de secrets n’était disponible. L’interface Live affichait donc le statut collecteur inactif et aucune position ADS-B réelle. Avec le fichier local correctement renseigné, `COMPOSE_PROFILES=live` dans `.env` active le profil afin que `docker compose up -d --build` lance aussi le collecteur et le streaming. Le profil live n’est pas activé par défaut quand les identifiants manquent.
+
+`.gitignore` exclut `.env`, `credentials.json`, `data/` et `data-ci/`; `.dockerignore` exclut aussi les secrets, données, rapports et `.git` des contextes de build. Les chemins sensibles ne sont pas suivis dans Git et aucun marqueur de clé privée ou jeton GitHub n’a été trouvé dans l’historique vérifié. La branche `main` était synchronisée avec `origin/main` au début de cette revalidation. L’état de publication des corrections figure à la fin de cette section; aucune pipeline de déploiement externe n’est présente.
+
+**Limites restantes de cette revalidation :** le snapshot BTS réel et les modèles conservés par l’utilisateur ne se trouvaient pas dans le checkout; la collecte OAuth2 et les points ADS-B réels n’ont donc pas pu être vérifiés. Le frontend est actuellement accessible avec le jeu synthétique de test. Il faut remettre le dossier de données réel dans `FLIGHT_DATA_DIR` avant d’utiliser les résultats comme historiques réels.

@@ -12,7 +12,7 @@ cd FLIGHT_ANALYTICS
 docker compose up -d --build --wait
 ```
 
-Ouvrir [le tableau de bord](http://localhost:18427/) ou [OpenAPI](http://localhost:18427/docs). Un dossier `data/` déjà préparé est réutilisé automatiquement. Sur un clone vierge, préparer les données et le modèle une fois :
+Ouvrir [le tableau de bord](http://localhost:18427/) ou [OpenAPI](http://localhost:18427/docs). Un dossier `data/` déjà préparé est réutilisé automatiquement. Si le JSON OAuth2 OpenSky est disponible, renseigner son chemin dans `.env` et décommenter `COMPOSE_PROFILES=live` pour que la même commande démarre aussi le collecteur et le streaming. Sans identifiants, les services live restent désactivés. Sur un clone vierge, préparer les données et le modèle une fois :
 
 ```sh
 docker compose build tools
