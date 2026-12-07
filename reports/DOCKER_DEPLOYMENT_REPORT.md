@@ -83,4 +83,6 @@ Le collecteur `collector` n’a pas été démarré : aucun fichier local de sec
 
 `.gitignore` exclut `.env`, `credentials.json`, `data/` et `data-ci/`; `.dockerignore` exclut aussi les secrets, données, rapports et `.git` des contextes de build. Les chemins sensibles ne sont pas suivis dans Git et aucun marqueur de clé privée ou jeton GitHub n’a été trouvé dans l’historique vérifié. La branche `main` était synchronisée avec `origin/main` au début de cette revalidation. L’état de publication des corrections figure à la fin de cette section; aucune pipeline de déploiement externe n’est présente.
 
+Le commit d’application `c9e1463` a été poussé sans force sur `origin/main`; le hash renvoyé par `git ls-remote` correspondait à `HEAD`. La mise à jour de ce bilan sera publiée dans le commit suivant. L’arbre de travail était propre après le push.
+
 **Limites restantes de cette revalidation :** le snapshot BTS réel et les modèles conservés par l’utilisateur ne se trouvaient pas dans le checkout; la collecte OAuth2 et les points ADS-B réels n’ont donc pas pu être vérifiés. Le frontend est actuellement accessible avec le jeu synthétique de test. Il faut remettre le dossier de données réel dans `FLIGHT_DATA_DIR` avant d’utiliser les résultats comme historiques réels.
