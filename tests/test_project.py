@@ -2,7 +2,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -52,6 +52,68 @@ class ApiTests(unittest.TestCase):
         payload = self.client.get("/api/v1/stream/status").json()
         self.assertEqual(payload["items"], [])
         self.assertIsNone(payload["snapshot"])
+
+    def test_stream_analytics_only_counts_real_direct_observations(self):
+        db = sqlite3.connect(self.root / "stream.sqlite")
+        db.execute("""CREATE TABLE windows(
+            source TEXT, zone TEXT, start TEXT, end TEXT, events INTEGER, invalid INTEGER,
+            aircraft INTEGER, latest TEXT, processed_at TEXT, aircraft_ids TEXT, airborne INTEGER,
+            ground INTEGER, mean_altitude REAL, mean_speed REAL, countries TEXT, positions TEXT,
+            PRIMARY KEY(source,zone,start))""")
+        current = datetime.now(timezone.utc).replace(microsecond=0)
+        stamp = current.isoformat().replace("+00:00", "Z")
+        point = {"icao24":"abc123","callsign":"TEST1","latitude":34.0,"longitude":-7.0,
+            "altitude":1200.0,"velocity":220.0,"heading":90.0,"on_ground":False,
+            "origin_country":"Morocco","event_time":current.isoformat()}
+        prior = dict(point, latitude=34.1,
+                     event_time=(current - timedelta(minutes=1)).isoformat())
+        end = (current + timedelta(minutes=5)).isoformat().replace("+00:00", "Z")
+        prior_stamp = (current - timedelta(minutes=1)).isoformat().replace("+00:00", "Z")
+        prior_end = (current + timedelta(minutes=4)).isoformat().replace("+00:00", "Z")
+        records = (("OpenSky direct", "abc123", stamp, end, point),
+                   ("OpenSky direct", "abc123", prior_stamp, prior_end, prior),
+                   ("Simulation", "def456", stamp, end, point))
+        for source, ident, start, end, position in records:
+            db.execute("INSERT INTO windows VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(
+                source,"zone-a",start,end,1,0,1,start,start,
+                json.dumps([ident]),1,0,1200,220,json.dumps(["Morocco"]),json.dumps([position])))
+        db.commit(); db.close()
+        (self.root / "positions.json").write_text(json.dumps({"source":"OpenSky direct","zone":"zone-a",
+            "observed_at":stamp,"positions":[point]}))
+        response = self.client.get("/api/v1/stream/analytics?period=now&zone=zone-a")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["metrics"]["current_aircraft"], 1)
+        self.assertEqual(payload["metrics"]["distinct_aircraft"], 1)
+        self.assertEqual(payload["metrics"]["observations"], 1)
+        self.assertEqual(payload["metrics"]["events"], 1)
+        self.assertEqual(payload["country_distribution"][0]["country"], "Morocco")
+        self.assertEqual(payload["positions"][0]["icao24"], "abc123")
+        selected = self.client.get("/api/v1/stream/analytics?period=5m&zone=zone-a").json()
+        self.assertEqual(selected["metrics"]["distinct_aircraft"], 1)
+        self.assertEqual(selected["metrics"]["observations"], 2)
+        self.assertEqual(selected["metrics"]["events"], 2)
+
+    def test_stream_analytics_rejects_unknown_period(self):
+        self.assertEqual(self.client.get("/api/v1/stream/analytics?period=7d").status_code, 422)
+
+    def test_stream_analytics_handles_initialized_but_empty_database(self):
+        sqlite3.connect(self.root / "stream.sqlite").close()
+        response = self.client.get("/api/v1/stream/analytics")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "no_data")
+
+    def test_stream_analytics_reports_quota_and_reconnect_states_without_data(self):
+        stamp = datetime.now(timezone.utc).isoformat()
+        (self.root / "collector.json").write_text(json.dumps({"collector":"quota","interval":120,
+            "error":"HTTP 429","heartbeat_at":stamp}))
+        (self.root / "stream.json").write_text(json.dumps({"stream":"actif","heartbeat_at":stamp}))
+        with patch.object(api, "SERVING", self.root / "historical"):
+            self.assertEqual(self.client.get("/api/v1/stream/analytics").json()["status"], "quota")
+        (self.root / "collector.json").write_text(json.dumps({"collector":"reprise prévue","interval":120,
+            "error":"ConnectionError","heartbeat_at":stamp}))
+        with patch.object(api, "SERVING", self.root / "historical"):
+            self.assertEqual(self.client.get("/api/v1/stream/analytics").json()["status"], "reconnecting")
 
 
 class OpenSkyTests(unittest.TestCase):

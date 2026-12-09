@@ -10,7 +10,7 @@ Le statut couvre les scénarios et les données effectivement vérifiés dans l'
 | F04 — Retards | VALIDÉ | Distribution, moyennes, médianes, annulations et déroutements. Contrôle de l'export sur un transporteur. |
 | F05 — Géographie | VALIDÉ | Carte Leaflet, recherche IATA/ICAO, liaisons filtrées, zoom et détails des aéronefs. |
 | F06 — Prédiction | VALIDÉ | Trois classificateurs, périodes distinctes, score et erreurs formulaire. Parité avec MLlib sur 50 lignes. |
-| F07 — Streaming | VALIDÉ | Collecte intégrée, checkpoint, watermark testé et actualisation navigateur sans rechargement. |
+| F07 — Streaming | VALIDÉ | Collecte OpenSky/OAuth2 intégrée, checkpoint, watermark, fenêtres enrichies (distincts, états, pays, positions), périodes selon couverture, état quota/reprise et actualisation navigateur sans rechargement. |
 | F08 — Graphe | VALIDATION PÉDAGOGIQUE REQUISE | Contrôle exhaustif des poids et des degrés. GraphFrames est l'implémentation vérifiée. |
 | F09 — Exports | VALIDÉ | Test Playwright du fichier CSV filtré et comparaison du volume exporté avec l'API. |
 | F10 — Qualité et provenance | VALIDÉ | Compteurs comparés, fichiers d'origine, période, date de calcul, champs manquants et sources distinctes. |
@@ -19,7 +19,7 @@ Le statut couvre les scénarios et les données effectivement vérifiés dans l'
 | A03 — SQL Spark | VALIDÉ | `flight/analytics.sql` et requêtes Spark des liaisons. Agrégats vérifiés indépendamment. |
 | A04 — Dashboard | VALIDÉ | Sept pages utilisées avec Playwright. Provenance et période vérifiées. |
 | A05 — Évaluation MLlib | VALIDÉ | Chronologie, baseline, matrices, ROC, PR, calibration, F1 et score de référence. |
-| A06 — Démonstration streaming | VALIDÉ | Positions, fenêtres, distinct, invalides, reprise et mise à jour automatiques vérifiés. |
+| A06 — Démonstration streaming | VALIDÉ | Positions, trajectoires réelles disponibles, agrégats temps réel, détails, filtres, couverture, exactitude des distincts et mise à jour automatique vérifiés. |
 | A07 — Connectivité | VALIDATION PÉDAGOGIQUE REQUISE | 333 hubs et 5 914 liaisons dans le stockage de consultation, degrés recomputés. Accord GraphFrames requis. |
 | A08 — Collecte et secrets | VALIDÉ | Authentification réelle, erreurs contrôlées, absence des valeurs du fichier local de l'historique, audits des dépendances. |
 | A09 — Reproductibilité et démo | VALIDÉ | Installation, préparation, lancement et arrêt documentés. Commandes et scénario de démonstration. |

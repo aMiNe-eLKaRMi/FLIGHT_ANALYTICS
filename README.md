@@ -14,6 +14,8 @@ docker compose up -d --build --wait
 
 Ouvrir [le tableau de bord](http://localhost:18427/) ou [OpenAPI](http://localhost:18427/docs). Sur ce poste, `FLIGHT_DATA_DIR=./data` pointe maintenant vers le snapshot BTS du premier trimestre 2025 et le modèle réentraîné. Les sources, modèles et bases locales sont exclus de Git. Si le JSON OAuth2 OpenSky est disponible, renseigner son chemin dans `.env`; les volumes `FLIGHT_LIVE_DATA_DIR` et `FLIGHT_LIVE_SERVING_DIR` gardent séparées les observations live et les historiques. Pour activer ces deux services, utiliser le profil `live`.
 
+Le bandeau propose les modes **Historique** (vols BTS importés) et **Temps réel** (page Observations). Le temps réel affiche les seules positions reçues d'OpenSky et les fenêtres Spark; les périodes 5 min–24 h sont activées seulement quand la couverture récente les permet. Les métriques de trafic historique, retards et prédictions ne sont jamais calculées à partir des positions ADS-B. L'API `GET /api/v1/stream/analytics?period=now|5m|15m|30m|1h|6h|24h` retourne état collector/stream, couverture, positions et agrégats live; les comptes distincts partiels sont signalés.
+
 Sur un clone sans snapshot, exécuter la préparation ci-dessous **avant** de démarrer l'application. `data-ci/` est un échantillon synthétique réservé aux tests; il ne remplace pas les vols réels. La validation locale du 9 décembre 2026 a restauré 1 645 503 vols du premier trimestre 2025 à partir d'un Parquet BTS republié et contrôlé. Le fichier d'origine est conservé sous `data/raw/bts/bts_2025_mirror.parquet`; le rapport identifie son URL, son SHA-256, les transformations et les limites de provenance. Le miroir contient 7 001 619 vols en 2025 et le compte de janvier (539 747) concorde avec le compte indépendant du dépôt de données DoltHub. Les CSV de janvier à mars sont normalisés pour Spark. Ce miroir ne constitue pas les ZIP mensuels originaux BTS. Il omet le champ `Distance`, calculé ici en miles de grand cercle depuis les coordonnées OurAirports; les métriques du modèle reposent donc sur cette distance dérivée. Les filtres indiquent toujours la couverture importée et ne créent pas de vols après le 31 mars 2025.
 
 Pour reproduire cette importation sur un clone, télécharger le Parquet public republié puis exécuter le script et les deux tâches Spark :
@@ -50,7 +52,7 @@ docker compose stop collector streaming
 docker compose --profile live down
 ```
 
-Le checkpoint Linux se trouve dans `data/docker-live/checkpoint`. Si 18427 est occupé, arrêter le serveur Windows ou modifier `FLIGHT_PORT`. Pour un essai parallèle, fournir un autre port et un autre dossier de données. Sur Docker Desktop, l'API prépare au démarrage une copie locale de la base historique immuable. Le premier démarrage sur un gros snapshot peut prendre plus longtemps quand le disque Windows est sollicité. Les analyses suivantes évitent les lectures SQLite aléatoires à travers le montage. Les données BTS du premier trimestre et les modèles ne sont pas distribués par Git. Les chiffres du rapport décrivent le snapshot vérifié.
+Le checkpoint Structured Streaming courant se trouve dans `data/docker-live/checkpoint-v2`. Le checkpoint antérieur `checkpoint` est conservé lors de la migration du schéma. Si 18427 est occupé, arrêter le serveur Windows ou modifier `FLIGHT_PORT`. Pour un essai parallèle, fournir un autre port et un autre dossier de données. Sur Docker Desktop, l'API prépare au démarrage une copie locale de la base historique immuable. Le premier démarrage sur un gros snapshot peut prendre plus longtemps quand le disque Windows est sollicité. Les analyses suivantes évitent les lectures SQLite aléatoires à travers le montage. Les données BTS du premier trimestre et les modèles ne sont pas distribués par Git. Les chiffres du rapport décrivent le snapshot vérifié.
 
 ```sh
 docker compose --profile tools run --rm tools python -m unittest discover -s tests -v
@@ -61,7 +63,7 @@ docker compose --profile tools run --rm tools python scripts/verify_container.py
 
 GitHub Actions construit les images et teste un échantillon déterministe en conteneurs, sans identifiants personnels. La recette complète utilise les données réelles et le profil Live. Voir le [rapport Docker](reports/DOCKER_DEPLOYMENT_REPORT.md) et le [rapport de publication](reports/GITHUB_PUBLICATION_REPORT.md).
 
-![Vue d’ensemble de Flight Analytics exécutée dans Docker](reports/screenshots/docker/1440x900/overview.png)
+![Vue d’ensemble de Flight Analytics exécutée dans Docker](reports/screenshots/1440x900/overview.png)
 
 ## Architecture et structure
 

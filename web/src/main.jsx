@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Activity, ArrowDownToLine, ChartNoAxesCombined, Clock3, Database, Gauge, Globe2,
@@ -59,9 +59,10 @@ function useApi(path, refresh = 0) {
       try {
         const data = await api(path, { signal: controller.signal });
         setResult(previous => previous.path === path && JSON.stringify(previous.data) === JSON.stringify(data)
-          ? previous : { data, path });
+          ? { ...previous, error: undefined } : { data, path });
       } catch (error) {
-        if (!controller.signal.aborted) setResult({ error: error.message, path });
+        if (!controller.signal.aborted) setResult(previous => previous.path === path
+          ? { ...previous, error: error.message } : { error: error.message, path });
       }
     };
     load();
@@ -104,7 +105,7 @@ function Table({ rows, columns }) {
   </table></div>;
 }
 
-function MapView({ routes, points, onAirport }) {
+function MapView({ routes, points, trajectories, onAirport, onPoint }) {
   const host = useRef(null);
   useEffect(() => {
     const map = L.map(host.current, { scrollWheelZoom: false, zoomSnap: .5, zoomAnimation: false }).setView([38, -25], 3);
@@ -137,23 +138,32 @@ function MapView({ routes, points, onAirport }) {
           .bindTooltip(label(code)).on('click', () => onAirport?.(code)).addTo(layer);
       }
     }
+    for (const track of trajectories || []) {
+      const ordered = [...track].sort((a, b) => String(a.event_time).localeCompare(String(b.event_time)));
+      if (ordered.length > 1) L.polyline(ordered.map(point => [point.latitude, point.longitude]),
+        { color:'#ffbb63', opacity:.8, weight:2, dashArray:'5 5' }).addTo(layer);
+    }
     for (const point of points || []) {
       const title = (point.callsign?.trim() || point.icao24) + ' · ' + fmt(point.altitude, ' m') + ' · '
         + fmt(point.velocity, ' m/s') + ' · Cap ' + fmt(point.heading, '°');
+      const popup = document.createElement('div');
+      popup.textContent = [point.callsign?.trim() || point.icao24, point.origin_country,
+        point.on_ground ? 'Au sol' : point.on_ground === false ? 'En vol' : null,
+        fmt(point.altitude, ' m'), fmt(point.velocity, ' m/s'), fmt(point.heading, '°'), stamp(point.event_time)].filter(Boolean).join(' · ');
       const bearing = document.createElement('span');
       bearing.className = 'aircraft-symbol';
       bearing.textContent = Number.isFinite(point.heading) ? '▲' : '●';
       bearing.style.transform = 'rotate(' + (point.heading || 0) + 'deg)';
       L.marker([point.latitude, point.longitude], {
         title, icon: L.divIcon({ className: 'aircraft-marker', html: bearing, iconSize: [18, 18], iconAnchor: [9, 9] }),
-      }).addTo(layer).bindTooltip(label(title)).bindPopup(label(title));
+      }).addTo(layer).bindTooltip(label(title)).bindPopup(popup).on('click', () => onPoint?.(point));
     }
     if (layer.getLayers().length) map.fitBounds(layer.getBounds(), { padding: [25, 25], maxZoom: 7 });
     return () => {
       map.stop();
       map.remove();
     };
-  }, [routes, points, onAirport]);
+  }, [routes, points, trajectories, onAirport, onPoint]);
   return <div className="map" ref={host} aria-label={routes ? 'Carte interactive des liaisons' : 'Carte interactive des aéronefs'}/>;
 }
 
@@ -365,27 +375,111 @@ function Prediction() {
 function Live() {
   const [page, setPage] = useState(1);
   const [zone, setZone] = useState('');
-  const result = useApi(withQuery('stream/status', { zone }, { page }), 10000);
+  const [period, setPeriod] = useState('now');
+  const [search, setSearch] = useState('');
+  const [country, setCountry] = useState('');
+  const [minimumAltitude, setMinimumAltitude] = useState('');
+  const [maximumAltitude, setMaximumAltitude] = useState('');
+  const [minimumSpeed, setMinimumSpeed] = useState('');
+  const [maximumSpeed, setMaximumSpeed] = useState('');
+  const [airState, setAirState] = useState('all');
+  const [selected, setSelected] = useState(null);
+  const result = useApi(withQuery('stream/analytics', { zone, period }), 10000);
+  const windows = useApi(withQuery('stream/status', { zone }, { page }), 10000);
   const catalog = useApi('stream/status?limit=1', 10000);
-  const snapshot = result.data?.snapshot;
+  const data = result.data;
+  const snapshot = data?.snapshot;
+  const filteredPoints = useMemo(() => (data?.positions || []).filter(point => {
+    const term = search.trim().toLowerCase();
+    return (!term || point.icao24?.toLowerCase().includes(term) || point.callsign?.toLowerCase().includes(term))
+      && (!country || point.origin_country === country)
+      && (minimumAltitude === '' || (point.altitude != null && point.altitude >= Number(minimumAltitude)))
+      && (maximumAltitude === '' || (point.altitude != null && point.altitude <= Number(maximumAltitude)))
+      && (minimumSpeed === '' || (point.velocity != null && point.velocity >= Number(minimumSpeed)))
+      && (maximumSpeed === '' || (point.velocity != null && point.velocity <= Number(maximumSpeed)))
+      && (airState === 'all' || (airState === 'air' && point.on_ground === false) || (airState === 'ground' && point.on_ground === true));
+  }), [data?.positions, search, country, minimumAltitude, maximumAltitude, minimumSpeed, maximumSpeed, airState]);
+  const trajectories = useMemo(() => Object.values(filteredPoints.reduce((tracks, point) => {
+    const key = point.icao24 || 'unknown';
+    (tracks[key] ||= []).push(point);
+    return tracks;
+  }, {})).filter(track => track.length > 1), [filteredPoints]);
+  const countries = [...new Set((data?.positions || []).map(point => point.origin_country).filter(Boolean))].sort();
+  const selectPoint = useCallback(point => setSelected(point), []);
+  const liveLabel = {active:'Flux temps réel', stale:'Dernière valeur connue · état périmé',
+    reconnecting:'Reconnexion en cours', quota:'Quota OpenSky atteint', disconnected:'Collecteur déconnecté',
+    no_data:'En attente de la première capture'}[data?.status || 'no_data'];
   return <>
     <div className="live-toolbar">
       <label>Zone observée<select value={zone} onChange={event => { setZone(event.target.value); setPage(1); }}>
         <option value="">Toutes les zones</option>
         {catalog.data?.zones.map(item => <option key={item}>{item}</option>)}
       </select></label>
-      <div><b>Collecteur</b><span>{catalog.data?.service?.collector || 'inactif'}</span></div>
-      <div><b>Streaming</b><span>{catalog.data?.service?.stream || 'hors ligne'}</span></div>
+      <label>Période observée<select aria-label="Période des observations" value={period} onChange={event => setPeriod(event.target.value)}>
+        {(data?.available_periods || [{value:'now',label:'Maintenant',available:true}]).map(item =>
+          <option key={item.value} value={item.value} disabled={!item.available}>{item.label}{item.available ? '' : ' · indisponible'}</option>)}
+      </select></label>
+      <div><b>État</b><span className={'live-state ' + (data?.status || 'no_data')} role="status">{liveLabel}</span></div>
+      <div><b>Collecteur</b><span>{data?.service?.collector || catalog.data?.service?.collector || 'inactif'}</span></div>
+      <div><b>Streaming Spark</b><span>{data?.service?.stream || catalog.data?.service?.stream || 'hors ligne'}</span></div>
     </div>
-    {catalog.data?.service?.error && <p className="notice" role="status">{catalog.data.service.error}</p>}
-    <Panel title="Dernières positions OpenSky" caption={snapshot
-      ? snapshot.source + ' · ' + stamp(snapshot.observed_at) + ' · Zone ' + snapshot.zone
-      : 'Aucune capture OpenSky pour cette sélection'}>
-      {!result.data ? <Status result={result}/> : snapshot?.positions.length ? <MapView points={snapshot.positions}/> :
-        <p className="empty">Aucune position valide à afficher.</p>}
+    {result.error && <p className="notice" role="status">Mise à jour impossible : {result.error} Les dernières données affichées sont conservées.</p>}
+    {data?.service?.error && <p className="notice" role="status">{data.service.error}</p>}
+    {data && <p className="freshness">Dernière capture : {stamp(data.metrics.latest_observed_at)} · Période réellement couverte : {stamp(data.selected_coverage.from)} – {stamp(data.selected_coverage.to)}{data.status === 'stale' ? ' · données conservées et signalées comme périmées' : ''}</p>}
+    {!data ? <Status result={result}/> : data.status === 'no_data' ? <p className="empty" role="status">Aucune capture OpenSky reçue. Les valeurs restent vides jusqu’à la disponibilité de données réelles.</p> : <>
+    <div className="metrics live-metrics">
+      <Metric label="Aéronefs observés maintenant" value={fmt(data.metrics.current_aircraft)} detail="Instantané ADS-B OpenSky" icon={Plane}/>
+      <Metric label="En vol" value={fmt(data.metrics.airborne)} detail="Positions signalées en vol" icon={Activity} color="mint"/>
+      <Metric label="Au sol" value={fmt(data.metrics.ground)} detail="Positions signalées au sol" icon={Globe2} color="amber"/>
+      <Metric label="Aéronefs distincts" value={data.metrics.distinct_aircraft == null ? '—' : fmt(data.metrics.distinct_aircraft)}
+        detail={data.metrics.distinct_complete ? 'Période sélectionnée' : 'Couverture incomplète pour un décompte exact'} icon={Radio}/>
+      <Metric label="Observations valides" value={fmt(data.metrics.observations)} detail={period === 'now' ? 'Positions de l’instantané courant' : 'Positions persistées par Spark'} icon={Database}/>
+      <Metric label="Altitude moyenne" value={fmt(data.metrics.mean_altitude, ' m')} detail="Instantané courant · altitude géométrique si reçue" icon={Gauge}/>
+      <Metric label="Vitesse moyenne" value={fmt(data.metrics.mean_speed, ' m/s')} detail="Instantané courant" icon={Activity}/>
+      <Metric label="Événements observés" value={fmt(data.metrics.events)} detail={'Rejets invalides : ' + fmt(data.metrics.invalid)} icon={TriangleAlert} color="pink"/>
+    </div>
+    <div className="live-filters" aria-label="Filtres des positions OpenSky">
+      <label>ICAO24 ou indicatif<input aria-label="Rechercher ICAO24 ou indicatif" value={search} onChange={event => setSearch(event.target.value)} placeholder="ex. 4b1804 ou callsign"/></label>
+      <label>Pays OpenSky<select aria-label="Pays OpenSky" value={country} onChange={event => setCountry(event.target.value)}>
+        <option value="">Tous les pays reçus</option>{countries.map(item => <option key={item}>{item}</option>)}
+      </select></label>
+      <label>État<select aria-label="État de vol" value={airState} onChange={event => setAirState(event.target.value)}>
+        <option value="all">Tous</option><option value="air">En vol</option><option value="ground">Au sol</option>
+      </select></label>
+      <label>Altitude min. (m)<input type="number" min="0" value={minimumAltitude} onChange={event => setMinimumAltitude(event.target.value)}/></label>
+      <label>Altitude max. (m)<input type="number" min="0" value={maximumAltitude} onChange={event => setMaximumAltitude(event.target.value)}/></label>
+      <label>Vitesse min. (m/s)<input type="number" min="0" value={minimumSpeed} onChange={event => setMinimumSpeed(event.target.value)}/></label>
+      <label>Vitesse max. (m/s)<input type="number" min="0" value={maximumSpeed} onChange={event => setMaximumSpeed(event.target.value)}/></label>
+    </div>
+    <div className="split">
+    <Panel title="Carte des positions OpenSky" caption={(snapshot?.source || 'OpenSky direct') + ' · ' + stamp(snapshot?.observed_at) + ' · Zone ' + (snapshot?.zone || zone || '—') + ' · ' + filteredPoints.length + ' position(s) filtrée(s)'}>
+      {filteredPoints.length ? <MapView points={filteredPoints} trajectories={trajectories} onPoint={selectPoint}/> :
+        <p className="empty">Aucune position ne correspond aux filtres pour cette période.</p>}
     </Panel>
-    <Panel title="Fenêtres du flux" caption="Observations ADS-B selon couverture. Les événements simulés sont identifiés dans la colonne Source.">
-      <Paged result={result} page={page} setPage={setPage} columns={[
+    <Panel title="Détails de l’aéronef" caption={selected ? (selected.callsign?.trim() || selected.icao24) : 'Sélectionnez un marqueur sur la carte'}>
+      {selected ? <dl className="source-list"><dt>ICAO24</dt><dd>{selected.icao24 || '—'}</dd>
+        <dt>Indicatif déclaré</dt><dd>{selected.callsign?.trim() || '—'}</dd><dt>Pays OpenSky</dt><dd>{selected.origin_country || 'Non communiqué'}</dd>
+        <dt>État</dt><dd>{selected.on_ground == null ? 'Non communiqué' : selected.on_ground ? 'Au sol' : 'En vol'}</dd>
+        <dt>Altitude</dt><dd>{fmt(selected.altitude, ' m')}</dd><dt>Vitesse</dt><dd>{fmt(selected.velocity, ' m/s')}</dd>
+        <dt>Cap</dt><dd>{fmt(selected.heading, '°')}</dd><dt>Observation</dt><dd>{stamp(selected.event_time)}</dd>
+        <dt>Position</dt><dd>{fmt(selected.latitude)}, {fmt(selected.longitude)}</dd></dl> :
+        <p className="empty">Aucune route, destination ou arrivée n’est déduite de ces positions.</p>}
+    </Panel></div>
+    <div className="split">
+    <Panel title="Évolution des observations" caption="Fenêtres Spark de cinq minutes · observations ADS-B réelles">
+      {data.timeline.length ? <div className="chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={data.timeline}>
+        <CartesianGrid stroke="#233249" vertical={false}/><XAxis dataKey="start" tick={axis} tickFormatter={value => new Date(value).toLocaleTimeString('fr-FR',{timeZone:'UTC',hour:'2-digit',minute:'2-digit'})}/>
+        <YAxis tick={axis}/><Tooltip contentStyle={tooltip} labelFormatter={value => stamp(value)}/>
+        <Line type="monotone" dataKey="events" name="Observations" stroke="#669bff" strokeWidth={2} dot={false} isAnimationActive={false}/>
+        <Line type="monotone" dataKey="invalid" name="Invalides" stroke="#ffad67" strokeWidth={1.5} dot={false} isAnimationActive={false}/>
+      </LineChart></ResponsiveContainer></div> : <p className="empty">Aucune fenêtre Spark sur cette période.</p>}
+    </Panel>
+    <Panel title="Pays déclarés par OpenSky" caption="Répartition des positions de l’instantané courant">
+      <Table rows={data.country_distribution} columns={[[ 'country','Pays déclaré' ],[ 'aircraft','Aéronefs' ]]}/>
+    </Panel></div>
+    </>}
+    <Panel title="Fenêtres Spark du flux" caption="Les sources OpenSky direct, archives et simulation restent identifiées séparément.">
+      <Paged result={windows} page={page} setPage={setPage} columns={[
         ['source', 'Source'], ['zone', 'Zone'], ['start', 'Début', stamp], ['aircraft', 'Aéronefs distincts'],
         ['events', 'Événements'], ['invalid', 'Invalides', (value, row) => fmt(value) + ' · ' + fmt(value / row.events * 100, ' %')],
         ['latest', 'Dernier événement', stamp],
@@ -507,6 +601,9 @@ function App() {
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
+  useEffect(() => {
+    document.querySelector('nav a[aria-current="page"]')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+  }, [active]);
   const [, title, , caption] = pages.find(([id]) => id === active);
   const components = { overview: Overview, traffic: Traffic, delays: Delays, prediction: Prediction,
     live: Live, network: AirportNetwork, quality: Quality };
@@ -522,7 +619,10 @@ function App() {
     </aside>
     <main>
       <header className="top"><span><Activity size={16}/>Analyse du trafic aérien</span>
-        <div className="top-tools"><button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        <div className="top-tools"><div className="analysis-mode" role="group" aria-label="Mode d’analyse">
+          <a href="#overview" aria-current={active !== 'live' ? 'page' : undefined}>Historique</a>
+          <a href="#live" aria-current={active === 'live' ? 'page' : undefined}>Temps réel</a>
+        </div><button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           aria-label={theme === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'}>{theme === 'dark' ? 'Thème clair' : 'Thème sombre'}</button>
           <a href="/docs" target="_blank" rel="noreferrer">Documentation API</a></div></header>
       <div className="content">

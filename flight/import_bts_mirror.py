@@ -5,7 +5,8 @@ import json
 import shutil
 from pathlib import Path
 
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 
 from flight.common import DATA, now
 

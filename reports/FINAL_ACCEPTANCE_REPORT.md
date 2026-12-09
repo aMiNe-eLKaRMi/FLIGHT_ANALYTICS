@@ -92,6 +92,18 @@ Le modèle chronologique a été entraîné sur les vols réels normalisés. His
 
 La configuration locale pointe maintenant vers `./data`; elle ne remplace pas le snapshot par la simulation `data-ci/`. Le smoke API réussit, le conteneur Linux vérifie la parité de 30 prédictions avec un écart maximal nul, les 18 tests Playwright réussissent, et les services `web`, `api`, `collector`, `streaming` sont healthy. Les 13 tests Python et 3 scénarios Spark ont aussi réussi. **Verdict : le pipeline et l'interface utilisent désormais des données BTS republiées complètes pour le premier trimestre; la provenance tierce et la distance dérivée sont les réserves explicites, et non l'absence de données.**
 
+## Recette complète OpenSky — 9 décembre 2026
+
+La livraison ajoute le mode Historique/Temps réel dans la navigation supérieure et une analyse OpenSky reposant exclusivement sur des captures directes. L'API `/api/v1/stream/analytics` expose les états du collecteur et de Spark, la couverture réellement observée, les fenêtres Spark, les positions valides et les agrégats. Les fenêtres historiques qui précèdent cette extension ne contiennent pas les points détaillés; l'interface les signale et n'affiche pas de décompte distinct incomplet comme un nombre exact.
+
+La carte permet de filtrer les positions par zone, pays déclaré par OpenSky, altitude, vitesse, état au sol/en vol et ICAO24/indicatif. Elle montre le cap, les mesures, l'indicatif, le pays et le dernier horodatage; le clic affiche le détail. Les trajectoires ne sont tracées que si des positions réelles répétées sont disponibles. Les mesures ADS-B ne servent pas à inférer des retards ou des routes commerciales.
+
+La migration a également versionné le checkpoint Spark : l'ancien chemin est conservé et le nouveau flux reprend à `checkpoint-v2`. Le rejeu des entrées a mis à jour les fenêtres de cinq minutes sans supprimer l'historique SQLite ni recompter les fenêtres existantes; le test Spark couvre cette migration et un redémarrage réel a été vérifié.
+
+Le menu du rapport de contraste couvre les sept liens en survol et focus clavier dans les thèmes clair et sombre. Les captures Playwright des quatre tailles ont été renouvelées; le lien de navigation actif est défilé dans la vue mobile et testé.
+
+Validation de cette version : **17 tests Python, 3 scénarios Spark, 19 scénarios Chromium et 2 tests de régression CI**; smoke HTTP, Ruff et parité modèle/API 30/30 avec delta maximal 0 réussissent. Les conteneurs `web`, `api`, `collector`, `streaming` sont healthy et l'application reste accessible à [127.0.0.1:18427](http://127.0.0.1:18427/). Les captures sont dans `screenshots/`; le détail des commandes est dans [les résultats de tests](09_TEST_RESULTS.md).
+
 ## Lancement
 
 Depuis la racine dans PowerShell :

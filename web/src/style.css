@@ -18,7 +18,7 @@ button:disabled { cursor: default; opacity: .45; }
 nav { display: grid; gap: 6px; margin-top: 46px; }
 nav a, .sidebar-foot, .top span { display: flex; align-items: center; gap: 11px; }
 nav a { padding: 11px 10px; border-radius: 9px; color: var(--muted); font-size: .92rem; border: 1px solid transparent; }
-nav a:hover, nav a[aria-current] { background: #192a46; color: #dce9ff; }
+nav a:hover, nav a[aria-current], nav a:focus-visible { background: #192a46; color: #dce9ff; }
 nav a[aria-current] { border-color: #304972; color: #a9c7ff; }
 .sidebar-foot { margin: auto 8px 0; color: var(--muted); font-size: .82rem; }
 main { min-width: 0; }
@@ -104,6 +104,9 @@ dd { margin: 0 0 10px; color: #c5d2e7; overflow-wrap: anywhere; }
 
 .top-tools { display:flex; align-items:center; gap:12px; }
 .top-tools button { min-height:34px; font-size:.82rem; white-space:nowrap; }
+.analysis-mode { display:flex; align-items:center; gap:3px; padding:3px; border:1px solid var(--border); border-radius:9px; background:var(--surface); }
+.analysis-mode a { padding:6px 9px; border-radius:6px; font-size:.82rem; color:var(--muted); white-space:nowrap; }
+.analysis-mode a:hover, .analysis-mode a:focus-visible, .analysis-mode a[aria-current="page"] { background:#203450; color:#e4edff; outline-offset:1px; }
 .live-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:12px; }
 .live-toolbar > div { min-height:42px; display:flex; align-items:center; gap:8px; }
 .live-toolbar span { padding:4px 8px; border-radius:6px; background:var(--surface); border:1px solid var(--border); }
@@ -123,21 +126,32 @@ dd { margin: 0 0 10px; color: #c5d2e7; overflow-wrap: anywhere; }
 [data-theme=light] .primary { background:#245bb2; color:white; border-color:#245bb2; }
 [data-theme=light] .primary:hover:not(:disabled) { background:#164888; }
 [data-theme=light] .brand strong, [data-theme=light] .top a, [data-theme=light] nav a[aria-current] { color:#17478d; }
-[data-theme=light] nav a:hover, [data-theme=light] nav a[aria-current] { background:#dce9f9; border-color:#aac0e0; }
+[data-theme=light] nav a:hover, [data-theme=light] nav a:focus-visible, [data-theme=light] nav a[aria-current] { background:#dce9f9; border-color:#aac0e0; color:#123b78; }
 [data-theme=light] nav a[aria-current="page"] { color:#123b78; font-weight:600; }
-[data-theme=light] nav a[aria-current="page"] svg { color:#123b78; flex-shrink:0; }
+[data-theme=light] nav a:hover svg, [data-theme=light] nav a:focus-visible svg, [data-theme=light] nav a[aria-current="page"] svg { color:#123b78; flex-shrink:0; }
 [data-theme=light] .source, [data-theme=light] label, [data-theme=light] th, [data-theme=light] dd, [data-theme=light] .metric-top, [data-theme=light] .empty { color:#294667; }
 [data-theme=light] .filter-note.warning { color:#7a4b00; }
 [data-theme=light] tr:hover td { background:#edf4ff; }
 [data-theme=light] .top, [data-theme=light] td, [data-theme=light] th { border-color:#d4e0ed; }
 [data-theme=light] .prediction-result { background:#e1edff; }
 [data-theme=light] .prediction-result strong { color:#17478d; }
+[data-theme=light] .analysis-mode a:hover, [data-theme=light] .analysis-mode a:focus-visible, [data-theme=light] .analysis-mode a[aria-current="page"] { background:#dce9f9; color:#123b78; }
 [data-theme=light] .recharts-cartesian-axis-tick-value { fill:#345477; }
 [data-theme=light] .recharts-cartesian-grid line { stroke:#d1ddea; }
 @media(max-width:430px) {
-  .top-tools {gap:6px;}
+  .top { flex-wrap:wrap; gap:8px; padding-block:9px; }
+  .top-tools {gap:6px; width:100%; justify-content:space-between; flex-wrap:wrap; }
   .top-tools a {font-size:.8rem;}
+  .analysis-mode a {padding:5px 6px;font-size:.76rem;}
   .top > span {font-size:.79rem;}
   .panel-head {flex-wrap:wrap;}
 }
 .freshness { color:var(--muted); font-size:.85rem; margin:0; }
+.live-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; padding:13px; background:var(--surface); border:1px solid var(--border); border-radius:11px; }
+.live-filters label { min-width:0; }
+.live-filters select, .live-filters input { width:100%; min-width:0; }
+.live-metrics .metric { min-height:116px; }
+.live-state.active { color:#61dec2; }
+.live-state.stale, .live-state.quota { color:#ffd491; }
+.live-state.reconnecting { color:#b8c9ff; }
+.live-state.disconnected, .live-state.no_data { color:#ffb2c3; }

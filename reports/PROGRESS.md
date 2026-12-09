@@ -11,3 +11,7 @@
 - Recette finale : 13 tests Python, 3 scénarios Spark, smoke HTTP et 18 tests Chromium passés. Captures rafraîchies aux quatre tailles et dans les deux thèmes.
 - L'application locale utilise `./data`, démarre sur le port 18427 et garde son profil live OpenSky healthy. `data-ci/` demeure réservé aux fixtures synthétiques.
 - Consultez le [rapport de recette](FINAL_ACCEPTANCE_REPORT.md) pour la provenance du miroir, les métriques du modèle et la réserve persistante sur les ZIP BTS originaux ainsi que l'accord pédagogique GraphFrames.
+- Refonte de la page Observations : périodes disponibles selon les fenêtres OpenSky récentes, carte filtrable, détails et trajectoires réelles, agrégats Spark et état de fraîcheur explicite.
+- Agrégats persistés sans altérer le checkpoint, migration SQLite non destructive et garde-fou d'exactitude pour le nombre d'aéronefs distincts. Les simulations et archives ne contaminent pas les métriques directes.
+- Menu latéral testé sur les sept liens, au survol et au focus clavier, dans les thèmes clair/sombre; le lien actif reste visible sur mobile. Captures actualisées et examinées.
+- Nouvelle recette: 17 tests Python, 3 scénarios Spark, 19 tests fonctionnels Playwright, 2 régressions CI, Ruff, smoke HTTP et parité de 30 prédictions réussis. Application reconstruite et laissée active sur le port 18427.

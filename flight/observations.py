@@ -7,7 +7,7 @@ from .common import DATA, LIVE_SERVING, STREAM_ROOT, atomic_json
 LOG = logging.getLogger(__name__)
 INBOX = STREAM_ROOT / "inbox"
 SERVING = LIVE_SERVING
-SCHEMA = "event_time string, source string, zone string, icao24 string, callsign string, latitude double, longitude double, altitude double, velocity double, heading double, on_ground boolean"
+SCHEMA = "event_time string, source string, zone string, icao24 string, callsign string, latitude double, longitude double, altitude double, velocity double, heading double, on_ground boolean, origin_country string"
 
 
 def publish_archives(only=None, live=False):
@@ -31,13 +31,19 @@ def publish_archives(only=None, live=False):
         events = []
         for row in payload.get("states") or []:
             state = row if isinstance(row, list) else []
-            if len(state) < 11:
-                state = [None] * 11
-            events.append(dict(zip(
-                ("event_time", "source", "zone", "icao24", "callsign", "longitude", "latitude",
-                 "altitude", "on_ground", "velocity", "heading"),
-                (stamp, source, zone, *state[:2], *state[5:11])
-            )))
+            state += [None] * max(0, 17 - len(state))
+            longitude, latitude = state[5], state[6]
+            baro_altitude, on_ground, velocity, heading = state[7], state[8], state[9], state[10]
+            geo_altitude = state[13]
+            events.append({
+                "event_time": stamp, "source": source, "zone": zone, "icao24": state[0],
+                "callsign": state[1], "longitude": longitude, "latitude": latitude,
+                "altitude": geo_altitude if isinstance(geo_altitude, (float, int)) else baro_altitude,
+                "velocity": velocity, "heading": heading, "on_ground": on_ground,
+                "origin_country": state[2], "baro_altitude": baro_altitude,
+                "vertical_rate": state[11], "squawk": state[14],
+                "position_source": state[16],
+            })
         zone_key = "_".join(str(number) for number in archive["bbox"])
         position_file = SERVING / "positions" / f"{zone_key}.json"
         current = json.loads(position_file.read_text(encoding="utf-8")) if position_file.exists() else {}

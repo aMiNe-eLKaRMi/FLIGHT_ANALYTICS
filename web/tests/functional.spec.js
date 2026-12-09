@@ -151,11 +151,24 @@ test('Prédiction : requête réelle, résultat variable et rejet des aéroports
 test('Observations : zones, marqueurs, détails et requête automatique', async ({ page, request }) => {
   const state = await json(request,'/api/v1/stream/status');
   expect(state.snapshot.positions.length).toBeGreaterThan(0);
+  const analytics = await json(request,'/api/v1/stream/analytics?period=now');
+  expect(analytics.metrics.current_aircraft).toBe(state.snapshot.positions.length);
+  expect(analytics.positions.length).toBeGreaterThan(0);
+  expect(analytics.available_periods.find(item=>item.value==='now').available).toBe(true);
   await page.goto('/#live');
+  await expect(page.getByRole('group',{name:'Mode d’analyse'}).getByRole('link',{name:'Temps réel'})).toHaveAttribute('aria-current','page');
+  await expect(page.getByRole('combobox',{name:'Période des observations'})).toBeVisible();
+  await expect(page.getByText('Aéronefs observés maintenant',{exact:true})).toBeVisible();
+  await expect(page.getByRole('textbox',{name:'Rechercher ICAO24 ou indicatif'})).toBeVisible();
+  const aircraft=analytics.positions[0];
+  await page.getByRole('textbox',{name:'Rechercher ICAO24 ou indicatif'}).fill(aircraft.icao24);
+  await expect(page.locator('.aircraft-marker')).toHaveCount(1);
+  await page.getByRole('textbox',{name:'Rechercher ICAO24 ou indicatif'}).fill('');
   const marker = page.locator('.aircraft-marker').first();
   await expect(marker).toBeVisible();
   await marker.click();
   await expect(page.locator('.leaflet-popup-content')).toContainText(/m\/s|Cap/);
+  await expect(page.getByRole('heading',{name:'Détails de l’aéronef'})).toBeVisible();
   const zone = state.snapshot.zone;
   const source = state.snapshot.source;
   const response = requestOn(page,'stream/status',{zone});
@@ -165,6 +178,31 @@ test('Observations : zones, marqueurs, détails et requête automatique', async 
   expect(await page.locator('.aircraft-marker').count()).toBeGreaterThan(0);
   const next = requestOn(page,'stream/status',{zone});
   expect((await next).ok()).toBe(true);
+});
+
+test('Menu latéral : texte et icônes contrastés au survol et au focus clavier', async ({ page }) => {
+  await page.goto('/');
+  const links=page.locator('nav a');
+  const ratio = (fg,bg) => {
+    const rgb = value => (value.match(/[\d.]+/g)||[]).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    const [a,b] = [rgb(fg),rgb(bg)].map(c=>c[0]*.2126+c[1]*.7152+c[2]*.0722).sort((x,y)=>y-x);
+    return (a+.05)/(b+.05);
+  };
+  for (const theme of ['dark','light']) {
+    await page.locator('html').evaluate((html,value)=>{html.dataset.theme=value;},theme);
+    for (let index=0;index<await links.count();index++) {
+      const link=links.nth(index);
+      await link.hover();
+      const style=await link.evaluate(element=>({color:getComputedStyle(element).color,
+        background:getComputedStyle(element).backgroundColor,icon:getComputedStyle(element.querySelector('svg')).color,
+        label:element.innerText}));
+      expect(ratio(style.color,style.background),`${theme} hover ${style.label}`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(style.icon,style.background),`${theme} icon ${style.label}`).toBeGreaterThanOrEqual(3);
+    }
+  }
+  await page.locator('html').evaluate(html=>{html.dataset.theme='dark';});
+  await page.keyboard.press('Tab');
+  await expect(page.locator(':focus-visible')).toBeVisible();
 });
 
 test('Réseau : recherche IATA/ICAO, routes filtrées, zoom et classement paginé', async ({ page, request }) => {
@@ -264,9 +302,14 @@ for (const [width,height] of [[1920,1080],[1440,900],[768,1024],[390,844]]) {
     for (const [hash,title] of Object.entries(pages)) {
       await page.goto('/#'+hash);
       await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
+      if (width===390) await expect(page.locator('nav a[aria-current="page"]')).toBeInViewport();
       await expect(page.getByText('Chargement…',{exact:true})).toHaveCount(0,{timeout:20000});
       await expect(page.getByRole('alert')).toHaveCount(0);
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const layout = await page.evaluate(()=>({width:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('*')]
+        .map(element=>({tag:element.tagName,className:typeof element.className==='string'?element.className:'',text:element.innerText?.slice(0,45),
+          left:Math.round(element.getBoundingClientRect().left),right:Math.round(element.getBoundingClientRect().right)}))
+        .filter(item=>item.right>innerWidth+1&&item.left<innerWidth).slice(0,12)}));
+      expect(layout.width,JSON.stringify(layout)).toBeLessThanOrEqual(width);
       const file = screenshots+'/'+width+'x'+height+'/'+hash+'.png';
       await page.screenshot({path:file,animations:'disabled'});
     }
@@ -277,7 +320,7 @@ for (const [width,height] of [[1920,1080],[1440,900],[768,1024],[390,844]]) {
 test('Mode continu : une nouvelle capture arrive sans recharger la page', async ({page}) => {
   test.setTimeout(150000);
   await page.goto('/#live');
-  const card = page.getByRole('heading',{name:'Dernières positions OpenSky'}).locator('..');
+  const card = page.getByRole('heading',{name:'Carte des positions OpenSky'}).locator('..');
   await expect(card).toContainText('OpenSky direct');
   const before = await card.innerText();
   await expect.poll(()=>card.innerText(),{timeout:120000,intervals:[3000]}).not.toBe(before);

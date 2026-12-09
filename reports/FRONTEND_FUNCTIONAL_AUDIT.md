@@ -26,3 +26,13 @@ Le scénario Observations sélectionne une zone à partir de la réponse réelle
 Le test Réseau vérifie que Suivant est désactivé quand l'API n'a pas de page suivante. Un deuxième scénario injecte 26 aéroports dans le test UI, parcourt les pages 1 et 2, puis vérifie la désactivation à la fin. Les tests des quatre dimensions sont tous passés : 1920 × 1080, 1440 × 900, 768 × 1024 et 390 × 844. Les captures desktop et mobile ont été examinées; l'affichage des marqueurs OpenSky et des états live est lisible dans les deux formats.
 
 Le test des filtres accepte janvier-décembre 2026 et affiche la couverture réellement importée (1er janvier–31 mars 2025); une période hors couverture renvoie une liste vide, sans créer de vols. Depuis la conversion du Parquet BTS republié, ces sept pages et la prédiction utilisent le snapshot réel du premier trimestre. Le test navigateur a été relancé sur cette configuration et passe 18/18.
+
+## Mode OpenSky et correction du menu — 9 décembre 2026
+
+Un sélecteur Historique/Temps réel donne accès à l'analyse BTS existante et à l'écran OpenSky. La page live rafraîchit l'API toutes les dix secondes et propose les périodes Maintenant, 5 min, 15 min, 30 min, 1 h, 6 h et 24 h; une période est désactivée quand les captures n'en couvrent pas la durée. La version vérifiée ne disposait que d'environ deux heures de capture récente : 6 h et 24 h sont restées indisponibles. Les chiffres live viennent des fenêtres Spark et de l'instantané collector. Un décompte distinct incomplet est remplacé par « — » et accompagné d'une indication de couverture.
+
+La carte présente les marqueurs OpenSky avec cap, pays déclaré, altitude, vitesse, ICAO24, indicatif, état et horodatage. Cliquer ouvre le panneau de détail; les points réels d'un même aéronef peuvent former une trajectoire. Zone, pays, altitude, vitesse, état au sol/en vol et recherche filtrent les positions reçues. Aucun aéroport d'origine/destination ni retard n'est déduit des positions.
+
+Les erreurs de mise à jour conservent l'instantané visible et montrent un avis. Les états incluent les données périmées, la reconnexion, le quota, la déconnexion et l'absence de données. La page précise la dernière capture et la couverture réelle. Au démarrage mobile, le menu fait défiler automatiquement le lien actif dans la barre horizontale.
+
+La dernière recette Chromium passe **19/19**, y compris capture d'une nouvelle observation sans rechargement, vérification des quatre résolutions, contrastes au survol et focus clavier. Les captures desktop, tablette, mobile et thème clair ont été renouvelées et examinées dans `screenshots/`.
