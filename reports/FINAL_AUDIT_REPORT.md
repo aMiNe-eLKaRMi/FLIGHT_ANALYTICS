@@ -98,4 +98,4 @@ Les deux comportements corrigés ont été reproduits avant correction puis vali
 
 Le scénario Playwright de rafraîchissement sans rechargement a d’abord atteint son délai de 120 s, égal à l’intervalle de collecte configuré. Le collecteur et Spark étaient actifs et les cycles authentiques continuaient; le délai du test est passé à 180 s pour absorber l’ordonnancement Docker, sans fixture ni simulation. Il réussit maintenant dans la suite complète (19/19), avec une nouvelle capture OpenSky visible à 18:37 UTC.
 
-L’application reste démarrée sur http://127.0.0.1:18427/. Le commit final et la synchronisation GitHub seront consignés après publication.
+L’application reste démarrée sur http://127.0.0.1:18427/. Le commit contenant les corrections et les preuves d’audit a été publié sur `origin/main` : `11b0eb4`. Le dépôt était synchronisé après ce push.
