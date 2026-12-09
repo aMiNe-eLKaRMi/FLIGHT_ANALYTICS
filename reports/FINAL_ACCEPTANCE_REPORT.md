@@ -59,7 +59,7 @@ Cette section décrit le checkout Windows actuel et complète les résultats his
 
 ### Portée et publication
 
-Le [README](../README.md) précise maintenant que les données doivent être préparées avant de démarrer un clone vierge et que `data-ci/` est réservé aux tests. La préparation du snapshot BTS réel et l'authentification OpenSky restent les deux dépendances externes à fournir pour valider la démonstration sur données réelles. Aucun chiffre synthétique de cette revalidation ne doit remplacer ceux du rapport historique réel. La publication GitHub des modifications de cette section et des corrections est indiquée après le commit correspondant; aucun secret ou fichier de données local n'est inclus.
+Le [README](../README.md) précise maintenant que les données doivent être préparées avant de démarrer un clone vierge et que `data-ci/` est réservé aux tests. La préparation du snapshot BTS réel et l'authentification OpenSky restent les deux dépendances externes à fournir pour valider la démonstration sur données réelles. Aucun chiffre synthétique de cette revalidation ne doit remplacer ceux du rapport historique réel. Les corrections ont été poussées sur `origin/main` dans le commit `c9004a1`; aucun secret ou fichier de données local n'est inclus.
 
 ## Lancement
 
