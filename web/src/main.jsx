@@ -462,10 +462,14 @@ function Filters({ value, onChange, range }) {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
   const update = (key, value) => setDraft(previous => ({ ...previous, [key]: value }));
+  const outsideCoverage = Boolean(range?.from && range?.to && (
+    (value.from && (value.from < range.from || value.from > range.to)) ||
+    (value.to && (value.to < range.from || value.to > range.to))
+  ));
   return <form className="filters" onSubmit={event => { event.preventDefault(); onChange(draft); }}>
-    <label>Du<input type="date" min={range?.from} max={draft.to || range?.to} value={draft.from || ''}
+    <label>Du<input type="date" max={draft.to || undefined} value={draft.from || ''}
       onChange={event => update('from', event.target.value)}/></label>
-    <label>Au<input type="date" min={draft.from || range?.from} max={range?.to} value={draft.to || ''}
+    <label>Au<input type="date" min={draft.from || undefined} value={draft.to || ''}
       onChange={event => update('to', event.target.value)}/></label>
     <label>Aéroport<input placeholder="Tous" maxLength={3} pattern="[A-Z0-9]{3}" value={draft.airport || ''}
       onChange={event => update('airport', event.target.value.toUpperCase())}/></label>
@@ -475,6 +479,12 @@ function Filters({ value, onChange, range }) {
       onChange={event => update('country', event.target.value.toUpperCase())}/></label>
     <button className="primary">Appliquer</button>
     {Object.values(draft).some(Boolean) && <button type="button" onClick={() => { setDraft({}); onChange({}); }}>Effacer</button>}
+    {range?.from && range?.to && <p className={'filter-note' + (outsideCoverage ? ' warning' : '')}
+      role={outsideCoverage ? 'alert' : undefined}>
+      {outsideCoverage
+        ? `La période disponible va du ${dateLabel(range.from)} au ${dateLabel(range.to)}. Les dates hors plage ne renverront aucun vol.`
+        : `Période disponible : du ${dateLabel(range.from)} au ${dateLabel(range.to)}.`}
+    </p>}
   </form>;
 }
 

@@ -14,6 +14,8 @@ docker compose up -d --build --wait
 
 Ouvrir [le tableau de bord](http://localhost:18427/) ou [OpenAPI](http://localhost:18427/docs). Un dossier `data/` déjà préparé est réutilisé automatiquement. Si le JSON OAuth2 OpenSky est disponible, renseigner son chemin dans `.env` et décommenter `COMPOSE_PROFILES=live` pour que la même commande démarre aussi le collecteur et le streaming. Sans identifiants, les services live restent désactivés. Sur un clone vierge, préparer les données et le modèle une fois :
 
+Sur un clone sans snapshot, exécuter la préparation ci-dessous **avant** de démarrer l'application. `data-ci/` est un échantillon synthétique réservé aux tests et ne remplace pas les fichiers BTS réels. Le dossier `data/` doit contenir les sources BTS, le référentiel OurAirports, le snapshot batch et un modèle avant que les pages historiques et la prédiction soient disponibles. Les filtres acceptent des dates en dehors de la période importée, indiquent la couverture détectée et renvoient un résultat vide pour ces dates.
+
 ```sh
 docker compose build tools
 docker compose run --rm tools python -m flight.collect airports

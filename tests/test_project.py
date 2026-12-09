@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from flight import api, collect
 from flight.features import inputs, probability
+from flight.optimize import validation_rank
 
 
 class ApiTests(unittest.TestCase):
@@ -108,3 +109,13 @@ class PortableScoringTests(unittest.TestCase):
     def test_portable_models(self):
         self.assertEqual(probability({"kind": "logistic", "weights": [2], "intercept": -2}, [1]), .5)
         self.assertAlmostEqual(probability({"kind": "trees", "trees": [[0, 2, .1, .8], .4]}, [3]), .6)
+
+
+class ModelSelectionTests(unittest.TestCase):
+    def test_validation_ranks_f1_then_recall_without_test_metrics(self):
+        points = [
+            {"precision": .75, "recall": .8, "threshold": .4},
+            {"precision": .8, "recall": .75, "threshold": .6},
+            {"precision": .9, "recall": .6, "threshold": .7},
+        ]
+        self.assertEqual(max(points, key=validation_rank), points[0])

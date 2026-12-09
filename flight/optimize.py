@@ -75,6 +75,12 @@ def f1(precision, recall):
     return 2 * precision * recall / (precision + recall) if precision + recall else 0.0
 
 
+def validation_rank(point):
+    """Rank a threshold using validation only: F1 first, then recall and precision."""
+    precision, recall = point["precision"], point["recall"]
+    return f1(precision, recall), recall, precision, point["threshold"]
+
+
 def evaluate(frame, threshold):
     scored = frame.withColumn("class", (F.col("score") >= threshold).cast("int"))
     counts = {(int(row.label), row["class"]): row["count"]
@@ -156,11 +162,12 @@ def optimize(spark, maximum):
             model = estimator.fit(train)
             seconds = time.perf_counter() - started
             points = curve(predictions(model, validation))
-            optimum = max(points, key=lambda row: (f1(row["precision"], row["recall"]), row["threshold"]))
-            validation_f1 = f1(optimum["precision"], optimum["recall"])
-            if champion is None or validation_f1 > champion[0]:
-                champion = (validation_f1, optimum["threshold"], model, seconds)
-        validation_f1, threshold, model, train_seconds = champion
+            optimum = max(points, key=validation_rank)
+            validation_key = validation_rank(optimum)[:3]
+            if champion is None or validation_key > champion[0]:
+                champion = (validation_key, optimum["threshold"], model, seconds)
+        validation_key, threshold, model, train_seconds = champion
+        validation_f1 = validation_key[0]
         payload = serialize(model, name)
         started = time.perf_counter()
         scored = predictions(model, test).persist()
@@ -171,13 +178,14 @@ def optimize(spark, maximum):
         delta = max(abs(row.score - probability(payload, inputs(*row[:6], history))) for row in sample)
         if delta > 1e-9:
             raise RuntimeError(f"Écart Spark/scoring sur {name} : {delta}")
-        metrics[name] = {**evaluate(scored, threshold), "threshold": threshold, "validation_f1": validation_f1,
+        metrics[name] = {**evaluate(scored, threshold), "threshold": threshold, "validation_f1": validation_key[0],
+                         "validation_recall": validation_key[1], "validation_precision": validation_key[2],
                          "curve": curve(scored), "train_s": train_seconds, "inference_s": inference,
                          "bytes": len(json.dumps(payload).encode()), "spark_parity_error": delta}
         scored.unpersist()
         print(name, "F1 test", metrics[name]["f1"], "F1 validation", validation_f1, flush=True)
-        if selected is None or validation_f1 > selected[0]:
-            selected = (validation_f1, threshold, name, payload, model)
+        if selected is None or validation_key > selected[0]:
+            selected = (validation_key, threshold, name, payload, model)
     _, threshold, name, algorithm, model = selected
     model.write().overwrite().save(save_dir.as_posix())
     levels = {key: [row[key] for row in train.groupBy(key).count().orderBy(F.desc("count"), key).limit(40).collect()]

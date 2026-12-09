@@ -25,7 +25,7 @@ def publish_archives(only=None, live=False):
         except (ValueError, TypeError, KeyError, OSError) as error:
             if only:
                 raise
-            LOG.warning("Archive ignorÃ©e %s (%s)", path.name, type(error).__name__)
+            LOG.warning("Archive ignorée %s (%s)", path.name, type(error).__name__)
             continue
         source = "OpenSky direct" if live else "OpenSky archive"
         events = []

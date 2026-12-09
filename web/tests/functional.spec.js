@@ -79,6 +79,17 @@ test('Trafic : modes de regroupement, pagination et arrivées/départs', async (
   await expect(page.getByRole('heading',{name:'Départs et arrivées · JFK'})).toBeVisible();
 });
 
+test('Dates hors couverture : 2026 est sélectionnable et signalée sans inventer de vols', async ({ page }) => {
+  await page.goto('/#traffic');
+  await expect(page.getByText(/^Période disponible :/)).toBeVisible();
+  await page.getByLabel('Du',{exact:true}).fill('2026-01-01');
+  await page.getByLabel('Au',{exact:true}).fill('2026-12-31');
+  await page.getByRole('button',{name:'Appliquer'}).click();
+  await expect(page.getByRole('alert')).toContainText('Les dates hors plage ne renverront aucun vol.');
+  await expect(page.getByText('Aucune donnée dans cette période.')).toBeVisible();
+  await expect(page.getByRole('cell',{name:/2026/})).toHaveCount(0);
+});
+
 test('Retards : distribution, médiane et export CSV filtré', async ({ page, request }) => {
   const airlineResponse = requestOn(page, 'airlines/performance');
   await page.goto('/#delays');

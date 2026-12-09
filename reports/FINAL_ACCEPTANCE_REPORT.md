@@ -38,6 +38,29 @@ La collecte continue dépend de l'accès OpenSky, de son quota et de la couvertu
 
 Le déploiement Compose sépare React, FastAPI, le collecteur et le consommateur Spark. Il réutilise le snapshot historique et le modèle sauvegardés sous Windows. Les activités batch et apprentissage sont déclenchées à la demande. Voir [la recette Docker](DOCKER_DEPLOYMENT_REPORT.md) et [la publication GitHub](GITHUB_PUBLICATION_REPORT.md).
 
+## Revalidation du 9 décembre 2026 — corrections et limites
+
+Cette section décrit le checkout Windows actuel et complète les résultats historiques ci-dessus. Elle ne remplace pas les résultats du snapshot réel de 1 645 503 vols, lequel n'est pas présent dans ce checkout.
+
+### État des données et des services
+
+- `data/` ne contient pas de fichiers BTS ni de snapshot préparé. Seul le téléchargement OurAirports a abouti. Le téléchargement officiel du ZIP BTS (janvier 2025) a échoué avec une fermeture/réinitialisation de connexion dans Docker, PowerShell et Chromium. Le fichier officiel est répertorié par le [catalogue PREZIP du BTS](https://transtats.bts.gov/PREZIP/); cette disponibilité ne signifie pas que le fichier a été récupéré localement.
+- L'échantillon synthétique `data-ci/` contient 1 280 vols et couvre le 01/01/2025 au 09/02/2025. Il a servi aux validations isolées. L'interface actuellement en service affiche explicitement « Simulation · OurAirports » et ne doit pas être interprétée comme la vue du snapshot historique réel.
+- `.env` cible `./data`; les conteneurs API/web déjà lancés conservaient leur montage antérieur sur l'échantillon CI. Le service web et l'API étaient healthy après la reconstruction du frontal. Redémarrer l'API sur `data/` avant d'avoir produit le snapshot rendrait l'historique indisponible.
+- Aucune capture ADS-B ni identité OpenSky utilisable n'est disponible. Le texte fourni contient un `clientSecret` littéral de remplacement (`COLLER_ICI_MON_CLIENT_SECRET_OPENSKY`), et non un secret. Il n'a pas été écrit ni envoyé. Aucun collecteur OpenSky authentifié n'a donc été lancé. L'état du conteneur streaming et les mesures du profil live consignés dans les précédents rapports sont des résultats antérieurs; ils ne constituent pas une validation live authentique de cette revalidation.
+
+### Corrections et résultats rejoués
+
+- Le point d'entrée `flight.model` utilise désormais l'optimiseur chronologique existant. La sélection du modèle et du seuil est classée sur F1, rappel, puis précision mesurés sur la validation; le jeu de test ne participe pas à la sélection. Un test unitaire couvre ce classement. Sur l'échantillon CI, l'arbre de décision a gagné la sélection, avec F1 validation 0,8434, rappel 1,0, précision 0,7292; son F1 test était 0,8571. Ces scores ne sont pas des métriques BTS réelles.
+- Les filtres de date permettent de saisir 2026 même si la simulation s'arrête au 09/02/2025. La couverture est indiquée, l'alerte explique que les dates hors plage ne renvoient aucun vol, et le tableau/graphique restent vides pour la période 2026. La page Prédiction affiche le modèle chronologique et ses métriques; la correction de l'encodage de l'observation est également incluse.
+- L'image web a été reconstruite depuis les sources et le service recréé. La vérification UI confirme l'alerte hors plage, la page Prédiction et le modèle « Arbre de décision »; aucune erreur console de navigateur n'a été observée pendant ce contrôle.
+- Vérifications rejouées dans le conteneur avec l'échantillon CI : `compileall` réussi; **13 tests Python** réussis; **3 scénarios Spark** réussis; `scripts/smoke.py` réussi; `scripts/verify_container.py` réussi avec 30 comparaisons API/Spark et écart absolu maximal 0.
+- Playwright Chromium local : le test ciblé des dates hors couverture a réussi. La suite complète compte **14 réussites et 3 échecs** : deux scénarios OpenSky demandent des positions/captures réelles absentes; le scénario Réseau attend une deuxième page alors que l'échantillon synthétique n'a que trois aéroports et désactive correctement le bouton « Suivant ». Ces trois résultats ne sont pas déclarés réussis.
+
+### Portée et publication
+
+Le [README](../README.md) précise maintenant que les données doivent être préparées avant de démarrer un clone vierge et que `data-ci/` est réservé aux tests. La préparation du snapshot BTS réel et l'authentification OpenSky restent les deux dépendances externes à fournir pour valider la démonstration sur données réelles. Aucun chiffre synthétique de cette revalidation ne doit remplacer ceux du rapport historique réel. La publication GitHub des modifications de cette section et des corrections est indiquée après le commit correspondant; aucun secret ou fichier de données local n'est inclus.
+
 ## Lancement
 
 Depuis la racine dans PowerShell :
