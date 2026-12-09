@@ -86,3 +86,21 @@ Le collecteur `collector` n’a pas été démarré : aucun fichier local de sec
 Le commit d’application `c9e1463` a été poussé sans force sur `origin/main`; le hash renvoyé par `git ls-remote` correspondait à `HEAD`. La mise à jour de ce bilan sera publiée dans le commit suivant. L’arbre de travail était propre après le push.
 
 **Limites restantes de cette revalidation :** le snapshot BTS réel et les modèles conservés par l’utilisateur ne se trouvaient pas dans le checkout; la collecte OAuth2 et les points ADS-B réels n’ont donc pas pu être vérifiés. Le frontend est actuellement accessible avec le jeu synthétique de test. Il faut remettre le dossier de données réel dans `FLIGHT_DATA_DIR` avant d’utiliser les résultats comme historiques réels.
+
+## Mise à jour live après fourniture des identifiants — 9 décembre 2026
+
+Les identifiants OpenSky ont été placés dans `credentials.json`, exclu de Git et des contextes de build. Compose les expose au seul collecteur au chemin `/run/secrets/opensky.json`, en lecture seule. Le secret n'est ni une variable d'environnement d'application ni incorporé à une image.
+
+La configuration du poste sépare maintenant les volumes de l'historique de démonstration (`data-ci/`) et des observations live (`data/`). `FLIGHT_LIVE_DATA_DIR` pilote l'écriture collector/streaming; `FLIGHT_LIVE_SERVING_DIR` est monté en lecture seule par l'API comme `/live`. Cette séparation conserve la simulation historique annoncée par l'interface et permet à la page Observations de lire les positions OpenSky réelles. Les valeurs par défaut restent `./data` pour un clone préparé normalement.
+
+L'authentification et la collecte sont réussies. Au dernier relevé, onze captures étaient persistées; le flux contenait 236 événements répartis sur 5 fenêtres, aucune entrée invalide, et l'instantané affichait 23 positions. Le test navigateur « Mode continu » a vu une nouvelle capture sans rechargement manuel.
+
+La commande `docker compose --profile live down` puis `docker compose --profile live up -d --build --wait` a été exécutée sans option de suppression de volumes. Les services `web`, `api`, `collector` et `streaming` sont tous revenus healthy. Les fenêtres SQLite et le checkpoint Spark étaient encore présents après le redémarrage; le collecteur a repris ses captures.
+
+La configuration locale `.env` active `COMPOSE_PROFILES=live`, pointe délibérément l'historique vers `./data-ci` tant que les données BTS ne sont pas récupérées, et garde le live dans `./data`. La commande standard `docker compose up -d --build --wait` démarre et vérifie les quatre services. Cette configuration correspond aux montages; ne pas la présenter comme un chargement BTS réel. La recherche sur Windows, WSL, les pièces jointes et les volumes Docker n'a retrouvé aucun des CSV bruts, ZIP, Parquet ou SQLite historiques. Le seul `Downloads/flight-analytics.csv` trouvé fait 1,6 Ko et ne contient que des agrégats journaliers.
+
+Windows, WSL (Fedora Linux) et Docker ont tous échoué à télécharger le ZIP BTS avec une connexion réinitialisée/fermée. Sous Windows, la résolution DNS réussit; l'essai WSL a effectué trois reprises espacées. Aucune protection TLS n'a été désactivée. Le répertoire officiel [PREZIP](https://transtats.bts.gov/PREZIP/) référence les mois voulus, mais le ZIP reste indisponible depuis ce poste.
+
+Après correction des préconditions (source réelle plutôt que zone simulation et pagination conditionnelle), les 18 tests Playwright passent. Un cas séparé injecte 26 entrées pour exercer réellement deux pages et vérifie que le bouton Suivant est désactivé sur la dernière page. Les tests Python (13), Spark (3), `smoke.py` et la parité de 30 prédictions (écart maximal 0) passent également.
+
+**Limite actuelle :** le batch Spark et le ML ne sont pas rejoués sur BTS réel, car aucun CSV mensuel ne se trouve dans le checkout et le serveur officiel réinitialise la connexion. Les résultats de vols et scores historiques restent des preuves du snapshot antérieur, pas une restauration de ce poste. Les images live et l'API servent actuellement leurs sources explicitement distinctes.

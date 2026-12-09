@@ -50,7 +50,10 @@ def main():
     prediction = response.json()
     assert 0 <= prediction["probability"] <= 1 and prediction["model_version"] == model["version"]
     stream = get("stream/status")
-    assert stream["items"] and any(row["source"] == "Simulation" and row["invalid"] for row in stream["items"])
+    sources = {"Simulation", "OpenSky direct", "OpenSky archive"}
+    assert stream["items"], "Aucune fenêtre de streaming publiée."
+    assert all(row["source"] in sources for row in stream["items"])
+    assert any(row["events"] > 0 for row in stream["items"])
     print("OK : tableau de bord, historique, filtres, export, graphe, MLlib et fenêtres streaming.")
 
 

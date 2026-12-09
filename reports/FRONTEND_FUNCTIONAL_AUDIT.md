@@ -16,3 +16,13 @@ Les captures d'origine sont dans [initial](screenshots/initial). Les tests utili
 **Résultat de la recette Chromium : 16 tests réussis sur 16, sans test ignoré.** Le dernier passage a aussi couvert les sept liens mobiles et la reprise en cas de modèle temporairement indisponible.
 
 Les tests visuels vérifient l'absence de débordement global, d'alerte applicative et d'erreur JavaScript ou de réponse API inattendue sur les navigations de référence. Le test de contraste du mode clair mesure le contraste des titres. Le formulaire et le tableau de bord sont des pages ordinaires sans fenêtre modale à tester. Les captures montrent l'état initial et l'état final. Les tests visent les interactions nécessaires aux sept parcours documentés.
+
+## Revalidation après configuration OpenSky — 9 décembre 2026
+
+La suite navigateur compte désormais **18/18 réussites** sur Chromium après la remise en route des services live. Les 7 parcours fonctionnent avec les filtres historiques explicitement indiqués Simulation et la page Observations branchée sur les positions OpenSky réelles via le montage `/live` en lecture seule.
+
+Le scénario Observations sélectionne une zone à partir de la réponse réelle, vérifie les marqueurs et la source de la fenêtre, puis confirme la requête filtrée. Le test continu attend une capture collector et observe le contenu changer sans rechargement manuel. Les états collecteur et streaming apparaissent actifs et l'horodatage du snapshot est visible.
+
+Le test Réseau vérifie que Suivant est désactivé quand l'API n'a pas de page suivante. Un deuxième scénario injecte 26 aéroports dans le test UI, parcourt les pages 1 et 2, puis vérifie la désactivation à la fin. Les tests des quatre dimensions sont tous passés : 1920 × 1080, 1440 × 900, 768 × 1024 et 390 × 844. Les captures desktop et mobile ont été examinées; l'affichage des marqueurs OpenSky et des états live est lisible dans les deux formats.
+
+Le test des filtres accepte janvier-décembre 2026, affiche la couverture réelle de l'échantillon (jusqu'au 9 février 2025) et ne fabrique aucun vol hors période. Les mesures et données BTS de ces sept autres pages sont toujours celles de la simulation; la revalidation du frontend ne constitue pas une validation historique BTS réelle.

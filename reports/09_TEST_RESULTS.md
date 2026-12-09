@@ -35,3 +35,22 @@ Le test continu suppose que `start.ps1 -Live` fonctionne avec des captures réel
 - Le test Python d'API nécessitait la dépendance de test httpx. Elle est figée et installée par le script.
 - Le scénario Spark a montré qu'une connexion SQLite non fermée bloquait le nettoyage de son répertoire isolé sous Windows. Les connexions concernées sont fermées explicitement. Le scénario des événements tardifs a aussi été relancé.
 - Les contrôles `pip check`, Ruff et la compilation Python ont réussi. Les audits Python et npm finaux ont signalé zéro vulnérabilité connue.
+
+## Revalidation Docker + OpenSky — 9 décembre 2026
+
+Les identifiants réels ont été montés comme secret en lecture seule au collecteur. OAuth2 a réussi, le collecteur a enregistré onze captures OpenSky et Spark Structured Streaming les a traitées. Au dernier relevé : 236 événements dans cinq fenêtres, zéro événement invalide, et 23 positions dans le dernier snapshot. Après arrêt et remontée du profil Live sans suppression de volumes, les conteneurs sont revenus healthy et les données SQLite/checkpoint ont persisté.
+
+| Vérification | Résultat |
+|---|---:|
+| Compilation Python | Réussie |
+| Tests Python | 13/13 réussis |
+| Scénarios Spark | 3/3 réussis |
+| Smoke HTTP complet | Réussi |
+| Parité de prédiction Spark/API | 30/30, écart maximal 0 |
+| Playwright complet après corrections | 18/18 réussis |
+| Collecteur OAuth2/OpenSky | Healthy, captures réelles |
+| Structured Streaming et checkpoint | Healthy, données conservées après redémarrage |
+
+La suite Playwright inclut un rafraîchissement réel sans rechargement, la sélection de source OpenSky, les dates 2026 hors plage, les sept pages aux quatre résolutions et un fixture de 26 aéroports pour la pagination. Sur le jeu live qui n'a que trois aéroports, la pagination suivante est vérifiée désactivée. Le smoke test accepte maintenant les sources `Simulation`, `OpenSky direct` et `OpenSky archive`, et ne confond pas événement invalide en simulation et validité d'un flux réel.
+
+Cette revalidation n'a pas exécuté le batch ni l'entraînement ML sur données BTS réelles : les recherches Windows/WSL/Docker n'ont trouvé aucun CSV mensuel ou snapshot et le serveur HTTPS BTS a réinitialisé la connexion. Les résultats ML et historiques courants de l'application restent donc Simulation. Voir le rapport final pour les tentatives et la configuration de stockage séparé.

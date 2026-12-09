@@ -54,4 +54,12 @@ La forêt aléatoire obtient un F1 de **0,3525** et un AUC ROC de **0,6171** sur
 - **Comment distinguer volume et connectivité ?** Le poids d'une arête compte les vols. Le degré compte les destinations ou origines différentes.
 - **Quel périmètre couvrir pendant la soutenance ?** Les agrégats historiques couvrent les transporteurs déclarants américains. Les observations OpenSky dépendent de la couverture ADS-B et de la boîte de collecte. Le score de retard reste une expérience académique.
 
+## Revalidation locale du 9 décembre 2026
+
+Après configuration des identifiants OAuth2 fournis, OpenSky a authentifié le collecteur Docker et fourni des captures ADS-B réelles. Au dernier relevé, onze captures étaient persistées; Structured Streaming avait traité 236 événements sur cinq fenêtres, sans événement invalide, et l'interface affichait 23 positions du dernier snapshot. Une nouvelle capture apparaît sans rechargement. Les quatre conteneurs live sont revenus healthy après un arrêt/redémarrage Compose sans suppression de volumes; le checkpoint et les fenêtres sont restés présents.
+
+Le frontend et ses 18 tests Playwright passent, ainsi que les 13 tests Python, 3 scénarios Spark, le smoke test et 30 comparaisons Spark/API exactes sur le modèle synthétique. Les filtres permettent 2026 mais expliquent l'absence de vols après le 9 février 2025 dans l'échantillon chargé.
+
+Le snapshot BTS réel n'a pas pu être restauré : aucun fichier mensuel, Parquet ou SQLite historique n'a été retrouvé dans le projet, les téléchargements Windows/WSL/Docker du serveur officiel ont été réinitialisés, et le CSV agrégé retrouvé dans Downloads ne fait que 1,6 Ko. Les anciens résultats 1 645 503 vols et le F1 réel restent des preuves historiques à distinguer des données présentes. Le détail est dans le [rapport de recette actualisé](reports/FINAL_ACCEPTANCE_REPORT.md).
+
 [Installation](README.md) · [Traçabilité](reports/10_REQUIREMENTS_TRACEABILITY.md) · [Captures](reports/screenshots) · [Optimisation ML](reports/03_ML_OPTIMIZATION.md)

@@ -61,6 +61,29 @@ Cette section décrit le checkout Windows actuel et complète les résultats his
 
 Le [README](../README.md) précise maintenant que les données doivent être préparées avant de démarrer un clone vierge et que `data-ci/` est réservé aux tests. La préparation du snapshot BTS réel et l'authentification OpenSky restent les deux dépendances externes à fournir pour valider la démonstration sur données réelles. Aucun chiffre synthétique de cette revalidation ne doit remplacer ceux du rapport historique réel. Les corrections ont été poussées sur `origin/main` dans le commit `c9004a1`; aucun secret ou fichier de données local n'est inclus.
 
+## Revalidation après configuration OpenSky — 9 décembre 2026
+
+Les identifiants OpenSky fournis après le premier bilan ont été enregistrés uniquement dans `credentials.json`, ignoré par Git et exclu du contexte Docker. Compose le monte en lecture seule sur le collecteur. Le secret n'apparaît dans aucun rapport, image ou commit.
+
+### Collecte réelle, API et redémarrage
+
+- L'authentification OAuth2 a abouti. Au dernier relevé, le collecteur avait écrit **11 captures `OpenSky direct`**; Spark avait traité **236 événements** en **5 fenêtres**, avec **0 événement invalide**. L'instantané courant contenait **23 positions valides**. Ces compteurs évoluent avec le collecteur.
+- Structured Streaming est **actif**. Les événements persistent dans SQLite et le checkpoint. Après `docker compose --profile live down` puis `docker compose --profile live up -d --build --wait` (sans `-v`), les services ont redémarré healthy et les fenêtres historiques du flux sont restées disponibles. Le collecteur a repris les captures.
+- Le test Playwright du mode continu a observé une nouvelle capture réelle sans recharger la page. Les captures affichent les positions sur le fond géographique local, l'horodatage, l'indicatif et les mesures disponibles; la table expose la source `OpenSky direct`.
+- Le fichier historique de l'API reste le jeu `data-ci/` explicitement indiqué Simulation. Pour cette configuration locale, `.env` active `COMPOSE_PROFILES=live`; les nouvelles variables Compose séparent le répertoire de données live et le montage de lecture `/live` du snapshot historique. Le collecteur et Spark écrivent dans `data/`; l'API lit leur état en lecture seule. Ainsi le dashboard garde sa simulation historique pendant que sa page Observations présente les observations réelles. La commande standard `docker compose up -d --build --wait` démarre maintenant les quatre services.
+
+### Tests rejoués et couverture navigateur
+
+- `compileall`, **13 tests Python**, **3 scénarios Spark**, `scripts/smoke.py` et `scripts/verify_container.py` ont réussi. La vérification de parité compare **30 prédictions** Spark et API avec un écart maximal de **0** sur le modèle de simulation.
+- La suite Playwright compte désormais **18 tests, tous réussis**. Elle couvre les sept pages, les quatre résolutions, les filtres 2026 hors couverture, les observations OpenSky réelles, l'actualisation live, l'accessibilité des états de pagination et un jeu de pagination de 26 aéroports. Des captures desktop et mobile ont été examinées.
+- Les trois échecs du précédent passage étaient des préconditions de test : zone codée en dur `simulation`, pagination attendue malgré trois aéroports, et absence de capture. Les tests ont été adaptés aux sources réelles et aux deux états de pagination; aucun scénario n'a été supprimé.
+
+### Historique BTS et verdict
+
+Une recherche ciblée dans les répertoires de projet, téléchargements, pièces jointes, WSL et volumes Docker n'a retrouvé aucun CSV mensuel BTS, ZIP, Parquet historique ou SQLite réel. Le seul `flight-analytics.csv` retrouvé est un petit agrégat de 1,6 Ko, insuffisant pour reconstruire les vols. La résolution DNS BTS fonctionne, mais les téléchargements HTTPS sont réinitialisés depuis Windows et WSL, y compris avec reprise et tentatives espacées; le téléchargement précédent depuis Docker avait été interrompu. Le [catalogue BTS PREZIP](https://transtats.bts.gov/PREZIP/) liste les fichiers mensuels attendus, mais leur présence au catalogue ne prouve pas leur récupération locale.
+
+Le pipeline Spark, le réentraînement ML réel et les références de 1 645 503 vols ne peuvent donc pas être validés dans ce checkout. Les métriques 0,8434/0,8571 restent exclusivement celles de la simulation. OpenSky réel, streaming, intégration frontend, persistance Docker, tests et publication sont validés; la préparation du snapshot BTS reste bloquée par la connexion au serveur officiel. **Verdict : démonstration live fonctionnelle, mais pas encore prête pour soutenir les résultats historiques BTS.**
+
 ## Lancement
 
 Depuis la racine dans PowerShell :

@@ -11,6 +11,11 @@ x-data: &data
   source: ${FLIGHT_DATA_DIR:-./data}
   target: /data
 
+x-live-data: &live-data
+  type: bind
+  source: ${FLIGHT_LIVE_DATA_DIR:-./data}
+  target: /data
+
 x-environment: &environment
   FLIGHT_DATA: /data
   FLIGHT_STREAM_ROOT: /data/docker-live
@@ -62,8 +67,13 @@ services:
     environment:
       <<: *environment
       FLIGHT_SQLITE_CACHE: /tmp/flight-snapshots
+      FLIGHT_LIVE_SERVING: /live
     volumes:
       - <<: *data
+        read_only: true
+      - type: bind
+        source: ${FLIGHT_LIVE_SERVING_DIR:-./data/docker-live/serving}
+        target: /live
         read_only: true
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health',timeout=3)"]
@@ -98,6 +108,7 @@ services:
       <<: *environment
       FLIGHT_SPARK_MASTER: local[3]
       FLIGHT_SPARK_MEMORY: 2g
+    volumes: [*live-data]
     healthcheck:
       test: ["CMD", "python", "-m", "flight.container_live", "check-stream"]
       interval: 20s
@@ -122,7 +133,7 @@ services:
       OPENSKY_CREDENTIALS: /run/secrets/opensky.json
       OPENSKY_INTERVAL: ${OPENSKY_INTERVAL:-120}
       OPENSKY_BBOX: ${OPENSKY_BBOX:-30 -10 36 -4}
-    volumes: [*data]
+    volumes: [*live-data]
     secrets:
       - source: opensky
         target: opensky.json

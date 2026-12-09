@@ -156,12 +156,13 @@ test('Observations : zones, marqueurs, détails et requête automatique', async 
   await expect(marker).toBeVisible();
   await marker.click();
   await expect(page.locator('.leaflet-popup-content')).toContainText(/m\/s|Cap/);
-  const zone = state.zones.find(item=>item.includes('simulation'));
+  const zone = state.snapshot.zone;
+  const source = state.snapshot.source;
   const response = requestOn(page,'stream/status',{zone});
   await page.getByLabel('Zone observée').selectOption(zone);
-  expect((await (await response).json()).items.every(row=>row.source==='Simulation')).toBe(true);
-  await expect(page.getByRole('cell',{name:'Simulation',exact:true}).first()).toBeVisible();
-  await expect(page.locator('.aircraft-marker')).toHaveCount(0);
+  expect((await (await response).json()).items.every(row=>row.source===source)).toBe(true);
+  await expect(page.getByRole('cell',{name:source,exact:true}).first()).toBeVisible();
+  expect(await page.locator('.aircraft-marker').count()).toBeGreaterThan(0);
   const next = requestOn(page,'stream/status',{zone});
   expect((await next).ok()).toBe(true);
 });
@@ -183,8 +184,33 @@ test('Réseau : recherche IATA/ICAO, routes filtrées, zoom et classement pagin�
   const map = page.locator('.leaflet-container');
   await map.getByRole('button',{name:'Zoom in'}).click();
   await expect(map.getByRole('button',{name:'Zoom out'})).toBeEnabled();
+  const nextPage = page.getByRole('button',{name:'Suivant'});
+  if (result.has_more) {
+    await nextPage.click();
+    await expect(page.getByText('Page 2',{exact:true})).toBeVisible();
+  } else {
+    await expect(nextPage).toBeDisabled();
+  }
+});
+
+test('Réseau : pagination active avec 26 aéroports et désactivée en fin de liste', async ({ page }) => {
+  await page.route('**/api/v1/network*', async route => {
+    const requested = Number(new URL(route.request().url()).searchParams.get('page') || 1);
+    const airports = Array.from({length: 26}, (_, index) => ({
+      code: `A${String(index).padStart(2, '0')}`, incoming: index, outgoing: 1, degree: index + 1,
+    }));
+    const limit = 25;
+    const start = (requested - 1) * limit;
+    await route.fulfill({json:{items:airports.slice(start,start+limit), page:requested, limit,
+      has_more:start+limit<airports.length}});
+  });
+  await page.goto('/#network');
+  await expect(page.getByRole('cell',{name:'A00',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Suivant'})).toBeEnabled();
   await page.getByRole('button',{name:'Suivant'}).click();
   await expect(page.getByText('Page 2',{exact:true})).toBeVisible();
+  await expect(page.getByRole('cell',{name:'A25',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Suivant'})).toBeDisabled();
 });
 
 test('Qualité : compteurs et provenance, historique navigateur et thème persistant', async ({ page, request }) => {
