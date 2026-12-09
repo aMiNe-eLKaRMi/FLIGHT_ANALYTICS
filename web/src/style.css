@@ -150,6 +150,7 @@ dd { margin: 0 0 10px; color: #c5d2e7; overflow-wrap: anywhere; }
 .live-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; padding:13px; background:var(--surface); border:1px solid var(--border); border-radius:11px; }
 .live-filters label { min-width:0; }
 .live-filters select, .live-filters input { width:100%; min-width:0; }
+.live-filter-reset { grid-column:1/-1; justify-self:end; }
 .live-metrics .metric { min-height:116px; }
 .live-state.active { color:#61dec2; }
 .live-state.stale, .live-state.quota { color:#ffd491; }

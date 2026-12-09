@@ -318,37 +318,48 @@ for (const [width,height] of [[1920,1080],[1440,900],[768,1024],[390,844]]) {
 }
 
 test('Mode continu : une nouvelle capture arrive sans recharger la page', async ({page}) => {
-  test.setTimeout(150000);
+  test.setTimeout(210000);
   await page.goto('/#live');
   const card = page.getByRole('heading',{name:'Carte des positions OpenSky'}).locator('..');
   await expect(card).toContainText('OpenSky direct');
   const before = await card.innerText();
-  await expect.poll(()=>card.innerText(),{timeout:120000,intervals:[3000]}).not.toBe(before);
+  await expect.poll(()=>card.innerText(),{timeout:180000,intervals:[3000]}).not.toBe(before);
   await expect(card).toContainText('OpenSky direct');
 });
 
 test('Thème clair : contrastes et capture des sept pages', async ({page}) => {
   test.setTimeout(120000);
-  await page.setViewportSize({width:1440,height:900});
   await page.goto('/');
   await page.getByRole('button',{name:'Activer le thème clair'}).click();
-  for (const [hash,title] of Object.entries(pages)) {
-    await page.goto('/#'+hash);
-    const heading = page.getByRole('heading',{name:title,exact:true});
-    await expect(heading).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
-    await expect(page.getByText('Chargement…',{exact:true})).toHaveCount(0,{timeout:20000});
-    const contrast = await heading.evaluate(node=>{
-      const value = color => {
-        const channels = color.match(/[0-9.]+/g).slice(0,3).map(Number).map(x=>x/255);
-        return channels.map(x=>x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4)
-          .reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
-      };
-      const a=value(getComputedStyle(node).color), b=value(getComputedStyle(document.documentElement).backgroundColor);
-      return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-    });
-    expect(contrast).toBeGreaterThanOrEqual(4.5);
-    await page.screenshot({path:screenshots+'/light-1440x900/'+hash+'.png',animations:'disabled'});
+  for (const [width,height] of [[1920,1080],[1440,900],[768,1024],[390,844]]) {
+    await page.setViewportSize({width,height});
+    await fs.mkdir(screenshots+'/light-'+width+'x'+height,{recursive:true});
+    for (const [hash,title] of Object.entries(pages)) {
+      await page.goto('/#'+hash);
+      const heading = page.getByRole('heading',{name:title,exact:true});
+      await expect(heading).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+      await expect(page.getByText('Chargement…',{exact:true})).toHaveCount(0,{timeout:20000});
+      const contrast = await heading.evaluate(node=>{
+        const value = color => {
+          const channels = color.match(/[0-9.]+/g).slice(0,3).map(Number).map(x=>x/255);
+          return channels.map(x=>x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4)
+            .reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+        };
+        const a=value(getComputedStyle(node).color), b=value(getComputedStyle(document.documentElement).backgroundColor);
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      });
+      expect(contrast).toBeGreaterThanOrEqual(4.5);
+      if (width===390) await expect.poll(() => page.locator('nav a[aria-current="page"]').evaluate(element => {
+        const rect=element.getBoundingClientRect(); return rect.left >= 0 && rect.right <= innerWidth;
+      }), {timeout:5000}).toBe(true);
+      const layout = await page.evaluate(()=>({width:document.documentElement.scrollWidth,
+        activeVisible:(() => { const rect=document.querySelector('nav a[aria-current="page"]').getBoundingClientRect();
+          return rect.left >= 0 && rect.right <= innerWidth; })()}));
+      expect(layout.width).toBeLessThanOrEqual(width);
+      if (width===390) expect(layout.activeVisible).toBe(true);
+      await page.screenshot({path:screenshots+'/light-'+width+'x'+height+'/'+hash+'.png',animations:'disabled'});
+    }
   }
 });
 

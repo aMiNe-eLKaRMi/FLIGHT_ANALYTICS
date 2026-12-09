@@ -107,6 +107,9 @@ function Table({ rows, columns }) {
 
 function MapView({ routes, points, trajectories, onAirport, onPoint }) {
   const host = useRef(null);
+  const mapRef = useRef(null);
+  const layerRef = useRef(null);
+  const fittedBounds = useRef(false);
   useEffect(() => {
     const map = L.map(host.current, { scrollWheelZoom: false, zoomSnap: .5, zoomAnimation: false }).setView([38, -25], 3);
     L.geoJSON(feature(world, world.objects.land), {
@@ -114,7 +117,21 @@ function MapView({ routes, points, trajectories, onAirport, onPoint }) {
       attribution: '<a href="https://www.naturalearthdata.com/">Natural Earth</a>',
     }).addTo(map);
     L.control.scale({imperial:false}).addTo(map);
-    const layer = L.featureGroup().addTo(map);
+    mapRef.current = map;
+    layerRef.current = L.featureGroup().addTo(map);
+    return () => {
+      map.stop();
+      map.remove();
+      mapRef.current = null;
+      layerRef.current = null;
+      fittedBounds.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = layerRef.current;
+    if (!map || !layer) return;
+    layer.clearLayers();
     const visible = new Set();
     function label(text) {
       const node = document.createElement('span');
@@ -158,11 +175,10 @@ function MapView({ routes, points, trajectories, onAirport, onPoint }) {
         title, icon: L.divIcon({ className: 'aircraft-marker', html: bearing, iconSize: [18, 18], iconAnchor: [9, 9] }),
       }).addTo(layer).bindTooltip(label(title)).bindPopup(popup).on('click', () => onPoint?.(point));
     }
-    if (layer.getLayers().length) map.fitBounds(layer.getBounds(), { padding: [25, 25], maxZoom: 7 });
-    return () => {
-      map.stop();
-      map.remove();
-    };
+    if (layer.getLayers().length && !fittedBounds.current) {
+      map.fitBounds(layer.getBounds(), { padding: [25, 25], maxZoom: 7 });
+      fittedBounds.current = true;
+    }
   }, [routes, points, trajectories, onAirport, onPoint]);
   return <div className="map" ref={host} aria-label={routes ? 'Carte interactive des liaisons' : 'Carte interactive des aéronefs'}/>;
 }
@@ -450,6 +466,11 @@ function Live() {
       <label>Altitude max. (m)<input type="number" min="0" value={maximumAltitude} onChange={event => setMaximumAltitude(event.target.value)}/></label>
       <label>Vitesse min. (m/s)<input type="number" min="0" value={minimumSpeed} onChange={event => setMinimumSpeed(event.target.value)}/></label>
       <label>Vitesse max. (m/s)<input type="number" min="0" value={maximumSpeed} onChange={event => setMaximumSpeed(event.target.value)}/></label>
+      <button type="button" className="live-filter-reset" onClick={() => {
+        setPage(1); setZone(''); setPeriod('now'); setSearch(''); setCountry('');
+        setMinimumAltitude(''); setMaximumAltitude(''); setMinimumSpeed(''); setMaximumSpeed('');
+        setAirState('all'); setSelected(null);
+      }}>Réinitialiser</button>
     </div>
     <div className="split">
     <Panel title="Carte des positions OpenSky" caption={(snapshot?.source || 'OpenSky direct') + ' · ' + stamp(snapshot?.observed_at) + ' · Zone ' + (snapshot?.zone || zone || '—') + ' · ' + filteredPoints.length + ' position(s) filtrée(s)'}>

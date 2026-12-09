@@ -36,3 +36,7 @@ La carte présente les marqueurs OpenSky avec cap, pays déclaré, altitude, vit
 Les erreurs de mise à jour conservent l'instantané visible et montrent un avis. Les états incluent les données périmées, la reconnexion, le quota, la déconnexion et l'absence de données. La page précise la dernière capture et la couverture réelle. Au démarrage mobile, le menu fait défiler automatiquement le lien actif dans la barre horizontale.
 
 La dernière recette Chromium passe **19/19**, y compris capture d'une nouvelle observation sans rechargement, vérification des quatre résolutions, contrastes au survol et focus clavier. Les captures desktop, tablette, mobile et thème clair ont été renouvelées et examinées dans `screenshots/`.
+
+## Revalidation visuelle et fonctionnelle complète — 9 décembre 2026
+
+Voir [l’audit final](FINAL_AUDIT_REPORT.md) et ses preuves sous `screenshots/`. Chromium vérifie les sept pages en thème clair et sombre aux quatre formats (56 captures), la barre latérale par survol/focus réel (70 états mesurés, contraste minimal 5,47:1) et les scénarios live. La suite fonctionnelle passe **19/19**, l’audit live ciblé **3/3** et les régressions CI **2/2**. Deux problèmes ont été reproduits, corrigés puis retestés : la carte live conservait maintenant son zoom/panoramique au rafraîchissement; le panneau live permet de remettre tous les filtres à zéro. Aucun autre défaut UI restant n’a été constaté.

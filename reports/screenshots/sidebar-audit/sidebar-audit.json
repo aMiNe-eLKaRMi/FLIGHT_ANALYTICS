@@ -1,0 +1,1404 @@
+{
+  "browser": "Playwright Chromium",
+  "generated_at": "2026-12-09T18:26:39.526Z",
+  "links_checked": 7,
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "states": [
+    "normal",
+    "hover",
+    "active",
+    "active+hover",
+    "keyboard focus"
+  ],
+  "results": [
+    {
+      "theme": "dark",
+      "page": "overview",
+      "states": {
+        "normal": {
+          "label": "Vue d’ensemble",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#overview",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Vue d’ensemble",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#overview",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Vue d’ensemble",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#overview",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Vue d’ensemble",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#overview",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Vue d’ensemble",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#overview",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "hover": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "active": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "activeHover": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "focus": {
+          "text": 8.42,
+          "icon": 8.42
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "dark",
+      "page": "traffic",
+      "states": {
+        "normal": {
+          "label": "Trafic",
+          "color": "rgb(164, 180, 202)",
+          "background": "rgb(14, 24, 39)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(164, 180, 202)",
+          "iconStroke": "rgb(164, 180, 202)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#traffic",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Trafic",
+          "color": "rgb(220, 233, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(220, 233, 255)",
+          "iconStroke": "rgb(220, 233, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#traffic",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Trafic",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#traffic",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Trafic",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#traffic",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Trafic",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#traffic",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 8.45,
+          "icon": 8.45
+        },
+        "hover": {
+          "text": 11.73,
+          "icon": 11.73
+        },
+        "active": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "activeHover": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "focus": {
+          "text": 8.42,
+          "icon": 8.42
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "dark",
+      "page": "delays",
+      "states": {
+        "normal": {
+          "label": "Retards",
+          "color": "rgb(164, 180, 202)",
+          "background": "rgb(14, 24, 39)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(164, 180, 202)",
+          "iconStroke": "rgb(164, 180, 202)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#delays",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Retards",
+          "color": "rgb(220, 233, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(220, 233, 255)",
+          "iconStroke": "rgb(220, 233, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#delays",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Retards",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#delays",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Retards",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#delays",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Retards",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#delays",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 8.45,
+          "icon": 8.45
+        },
+        "hover": {
+          "text": 11.73,
+          "icon": 11.73
+        },
+        "active": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "activeHover": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "focus": {
+          "text": 8.42,
+          "icon": 8.42
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "dark",
+      "page": "prediction",
+      "states": {
+        "normal": {
+          "label": "Prédiction",
+          "color": "rgb(164, 180, 202)",
+          "background": "rgb(14, 24, 39)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(164, 180, 202)",
+          "iconStroke": "rgb(164, 180, 202)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#prediction",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Prédiction",
+          "color": "rgb(220, 233, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(220, 233, 255)",
+          "iconStroke": "rgb(220, 233, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#prediction",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Prédiction",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#prediction",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Prédiction",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#prediction",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Prédiction",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#prediction",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 8.45,
+          "icon": 8.45
+        },
+        "hover": {
+          "text": 11.73,
+          "icon": 11.73
+        },
+        "active": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "activeHover": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "focus": {
+          "text": 8.42,
+          "icon": 8.42
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "dark",
+      "page": "live",
+      "states": {
+        "normal": {
+          "label": "Observations",
+          "color": "rgb(164, 180, 202)",
+          "background": "rgb(14, 24, 39)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(164, 180, 202)",
+          "iconStroke": "rgb(164, 180, 202)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#live",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Observations",
+          "color": "rgb(220, 233, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(220, 233, 255)",
+          "iconStroke": "rgb(220, 233, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#live",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Observations",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#live",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Observations",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#live",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Observations",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#live",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 8.45,
+          "icon": 8.45
+        },
+        "hover": {
+          "text": 11.73,
+          "icon": 11.73
+        },
+        "active": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "activeHover": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "focus": {
+          "text": 8.42,
+          "icon": 8.42
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "dark",
+      "page": "network",
+      "states": {
+        "normal": {
+          "label": "Réseau",
+          "color": "rgb(164, 180, 202)",
+          "background": "rgb(14, 24, 39)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(164, 180, 202)",
+          "iconStroke": "rgb(164, 180, 202)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#network",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Réseau",
+          "color": "rgb(220, 233, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(220, 233, 255)",
+          "iconStroke": "rgb(220, 233, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#network",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Réseau",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#network",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Réseau",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#network",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Réseau",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#network",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 8.45,
+          "icon": 8.45
+        },
+        "hover": {
+          "text": 11.73,
+          "icon": 11.73
+        },
+        "active": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "activeHover": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "focus": {
+          "text": 8.42,
+          "icon": 8.42
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "dark",
+      "page": "quality",
+      "states": {
+        "normal": {
+          "label": "Qualité des données",
+          "color": "rgb(164, 180, 202)",
+          "background": "rgb(14, 24, 39)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(164, 180, 202)",
+          "iconStroke": "rgb(164, 180, 202)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#quality",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Qualité des données",
+          "color": "rgb(220, 233, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(220, 233, 255)",
+          "iconStroke": "rgb(220, 233, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#quality",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Qualité des données",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#quality",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Qualité des données",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#quality",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Qualité des données",
+          "color": "rgb(169, 199, 255)",
+          "background": "rgb(25, 42, 70)",
+          "border": "rgb(48, 73, 114)",
+          "opacity": "1",
+          "iconColor": "rgb(169, 199, 255)",
+          "iconStroke": "rgb(169, 199, 255)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#quality",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 8.45,
+          "icon": 8.45
+        },
+        "hover": {
+          "text": 11.73,
+          "icon": 11.73
+        },
+        "active": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "activeHover": {
+          "text": 8.42,
+          "icon": 8.42
+        },
+        "focus": {
+          "text": 8.42,
+          "icon": 8.42
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "light",
+      "page": "overview",
+      "states": {
+        "normal": {
+          "label": "Vue d’ensemble",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#overview",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Vue d’ensemble",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#overview",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Vue d’ensemble",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#overview",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Vue d’ensemble",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#overview",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Vue d’ensemble",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#overview",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "hover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "active": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "activeHover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "focus": {
+          "text": 8.88,
+          "icon": 8.88
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "light",
+      "page": "traffic",
+      "states": {
+        "normal": {
+          "label": "Trafic",
+          "color": "rgb(73, 96, 125)",
+          "background": "rgb(229, 237, 248)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(73, 96, 125)",
+          "iconStroke": "rgb(73, 96, 125)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#traffic",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Trafic",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#traffic",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Trafic",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#traffic",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Trafic",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#traffic",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Trafic",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#traffic",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 5.47,
+          "icon": 5.47
+        },
+        "hover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "active": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "activeHover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "focus": {
+          "text": 8.88,
+          "icon": 8.88
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "light",
+      "page": "delays",
+      "states": {
+        "normal": {
+          "label": "Retards",
+          "color": "rgb(73, 96, 125)",
+          "background": "rgb(229, 237, 248)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(73, 96, 125)",
+          "iconStroke": "rgb(73, 96, 125)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#delays",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Retards",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#delays",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Retards",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#delays",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Retards",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#delays",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Retards",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#delays",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 5.47,
+          "icon": 5.47
+        },
+        "hover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "active": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "activeHover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "focus": {
+          "text": 8.88,
+          "icon": 8.88
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "light",
+      "page": "prediction",
+      "states": {
+        "normal": {
+          "label": "Prédiction",
+          "color": "rgb(73, 96, 125)",
+          "background": "rgb(229, 237, 248)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(73, 96, 125)",
+          "iconStroke": "rgb(73, 96, 125)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#prediction",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Prédiction",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#prediction",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Prédiction",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#prediction",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Prédiction",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#prediction",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Prédiction",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#prediction",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 5.47,
+          "icon": 5.47
+        },
+        "hover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "active": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "activeHover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "focus": {
+          "text": 8.88,
+          "icon": 8.88
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "light",
+      "page": "live",
+      "states": {
+        "normal": {
+          "label": "Observations",
+          "color": "rgb(73, 96, 125)",
+          "background": "rgb(229, 237, 248)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(73, 96, 125)",
+          "iconStroke": "rgb(73, 96, 125)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#live",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Observations",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#live",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Observations",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#live",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Observations",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#live",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Observations",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#live",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 5.47,
+          "icon": 5.47
+        },
+        "hover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "active": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "activeHover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "focus": {
+          "text": 8.88,
+          "icon": 8.88
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "light",
+      "page": "network",
+      "states": {
+        "normal": {
+          "label": "Réseau",
+          "color": "rgb(73, 96, 125)",
+          "background": "rgb(229, 237, 248)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(73, 96, 125)",
+          "iconStroke": "rgb(73, 96, 125)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#network",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Réseau",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#network",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Réseau",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#network",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Réseau",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#network",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Réseau",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#network",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 5.47,
+          "icon": 5.47
+        },
+        "hover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "active": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "activeHover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "focus": {
+          "text": 8.88,
+          "icon": 8.88
+        }
+      },
+      "passes": true
+    },
+    {
+      "theme": "light",
+      "page": "quality",
+      "states": {
+        "normal": {
+          "label": "Qualité des données",
+          "color": "rgb(73, 96, 125)",
+          "background": "rgb(229, 237, 248)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "iconColor": "rgb(73, 96, 125)",
+          "iconStroke": "rgb(73, 96, 125)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#quality",
+          "focusVisible": false
+        },
+        "hover": {
+          "label": "Qualité des données",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": null,
+          "href": "#quality",
+          "focusVisible": false
+        },
+        "active": {
+          "label": "Qualité des données",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#quality",
+          "focusVisible": false
+        },
+        "activeHover": {
+          "label": "Qualité des données",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#quality",
+          "focusVisible": false
+        },
+        "focus": {
+          "label": "Qualité des données",
+          "color": "rgb(18, 59, 120)",
+          "background": "rgb(220, 233, 249)",
+          "border": "rgb(170, 192, 224)",
+          "opacity": "1",
+          "iconColor": "rgb(18, 59, 120)",
+          "iconStroke": "rgb(18, 59, 120)",
+          "textVisible": true,
+          "iconVisible": true,
+          "current": "page",
+          "href": "#quality",
+          "focusVisible": true
+        }
+      },
+      "ratios": {
+        "normal": {
+          "text": 5.47,
+          "icon": 5.47
+        },
+        "hover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "active": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "activeHover": {
+          "text": 8.88,
+          "icon": 8.88
+        },
+        "focus": {
+          "text": 8.88,
+          "icon": 8.88
+        }
+      },
+      "passes": true
+    }
+  ]
+}

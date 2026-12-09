@@ -114,3 +114,7 @@ conda activate spark
 ```
 
 L'application est accessible à [127.0.0.1:18427](http://127.0.0.1:18427/). `.\stop.ps1` arrête les deux services. Les commandes de préparation et de vérification sont détaillées dans [le README](../README.md).
+
+## Audit final réel — 9 décembre 2026
+
+La recette de bout en bout après redémarrage est documentée dans [le rapport d’audit final](FINAL_AUDIT_REPORT.md). Bilan non dupliqué : **20 vérifications distinctes**, 17 PASS, 2 FIXED retestées, 1 BLOCKED (renouvellement OAuth2 réel non observé), 0 FAIL; 2 défauts constatés, 2 corrigés, 0 restant. Playwright 19/19, Python 17/17, Spark 3/3, régressions UI 2/2, smoke HTTP réussi, Ruff épinglé CI réussi et 30 prédictions Spark/API identiques. Les quatre services sont healthy; le dépôt et le hash GitHub sont consignés dans le rapport d’audit.
