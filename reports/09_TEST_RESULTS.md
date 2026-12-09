@@ -48,9 +48,11 @@ Les identifiants réels ont été montés comme secret en lecture seule au colle
 | Smoke HTTP complet | Réussi |
 | Parité de prédiction Spark/API | 30/30, écart maximal 0 |
 | Playwright complet après corrections | 18/18 réussis |
-| Collecteur OAuth2/OpenSky | Healthy, captures réelles |
+| Collecteur OAuth2/OpenSky | Healthy, 25 captures réelles au dernier contrôle |
 | Structured Streaming et checkpoint | Healthy, données conservées après redémarrage |
 
 La suite Playwright inclut un rafraîchissement réel sans rechargement, la sélection de source OpenSky, les dates 2026 hors plage, les sept pages aux quatre résolutions et un fixture de 26 aéroports pour la pagination. Sur le jeu live qui n'a que trois aéroports, la pagination suivante est vérifiée désactivée. Le smoke test accepte maintenant les sources `Simulation`, `OpenSky direct` et `OpenSky archive`, et ne confond pas événement invalide en simulation et validité d'un flux réel.
 
-Cette revalidation n'a pas exécuté le batch ni l'entraînement ML sur données BTS réelles : les recherches Windows/WSL/Docker n'ont trouvé aucun CSV mensuel ou snapshot et le serveur HTTPS BTS a réinitialisé la connexion. Les résultats ML et historiques courants de l'application restent donc Simulation. Voir le rapport final pour les tentatives et la configuration de stockage séparé.
+Mise à jour du 9 décembre 2026 : une source BTS annuelle republiée a été téléchargée, contrôlée (7 001 619 lignes annuelles; janvier 539 747 concorde avec le compte DoltHub indépendant) et normalisée en trois CSV. Deux batchs successifs et `scripts/verify_data.py` confirment 1 645 503 vols, 0 rejet, 0 doublon et les mêmes agrégats. Le modèle a été réentraîné sur ces données, et l'application sert maintenant l'historique réel republié depuis `./data`. Les limites de source tierce et de distance dérivée figurent dans le rapport final.
+
+Sur le snapshot réel courant : les 13 tests Python, 3 scénarios Spark, le smoke HTTP et la parité Linux/API (30 prédictions, écart maximal 0) réussissent. Playwright Chromium réussit 18/18 tests, y compris les dates 2026, les filtres historiques, la page Observations live et les états mobile/desktop. Au dernier contrôle, l'instantané OpenSky contenait 23 positions et les services streaming/collector étaient healthy.

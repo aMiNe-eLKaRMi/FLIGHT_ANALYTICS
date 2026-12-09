@@ -12,9 +12,22 @@ cd FLIGHT_ANALYTICS
 docker compose up -d --build --wait
 ```
 
-Ouvrir [le tableau de bord](http://localhost:18427/) ou [OpenAPI](http://localhost:18427/docs). Un dossier `data/` déjà préparé est réutilisé automatiquement. Si le JSON OAuth2 OpenSky est disponible, renseigner son chemin dans `.env` et démarrer avec `--profile live` pour activer le collecteur et le streaming. `FLIGHT_LIVE_DATA_DIR` et `FLIGHT_LIVE_SERVING_DIR` permettent de garder les captures et états live séparés du dossier historique, par exemple lorsque celui-ci contient un échantillon explicitement marqué Simulation. Sans identifiants, les services live restent désactivés. Sur un clone vierge, préparer les données et le modèle une fois :
+Ouvrir [le tableau de bord](http://localhost:18427/) ou [OpenAPI](http://localhost:18427/docs). Sur ce poste, `FLIGHT_DATA_DIR=./data` pointe maintenant vers le snapshot BTS du premier trimestre 2025 et le modèle réentraîné. Les sources, modèles et bases locales sont exclus de Git. Si le JSON OAuth2 OpenSky est disponible, renseigner son chemin dans `.env`; les volumes `FLIGHT_LIVE_DATA_DIR` et `FLIGHT_LIVE_SERVING_DIR` gardent séparées les observations live et les historiques. Pour activer ces deux services, utiliser le profil `live`.
 
-Sur un clone sans snapshot, exécuter la préparation ci-dessous **avant** de démarrer l'application. `data-ci/` est un échantillon synthétique réservé aux tests et ne remplace pas les fichiers BTS réels. Le dossier `data/` doit contenir les sources BTS, le référentiel OurAirports, le snapshot batch et un modèle avant que les pages historiques et la prédiction soient disponibles. Les filtres acceptent des dates en dehors de la période importée, indiquent la couverture détectée et renvoient un résultat vide pour ces dates.
+Sur un clone sans snapshot, exécuter la préparation ci-dessous **avant** de démarrer l'application. `data-ci/` est un échantillon synthétique réservé aux tests; il ne remplace pas les vols réels. La validation locale du 9 décembre 2026 a restauré 1 645 503 vols du premier trimestre 2025 à partir d'un Parquet BTS republié et contrôlé. Le fichier d'origine est conservé sous `data/raw/bts/bts_2025_mirror.parquet`; le rapport identifie son URL, son SHA-256, les transformations et les limites de provenance. Le miroir contient 7 001 619 vols en 2025 et le compte de janvier (539 747) concorde avec le compte indépendant du dépôt de données DoltHub. Les CSV de janvier à mars sont normalisés pour Spark. Ce miroir ne constitue pas les ZIP mensuels originaux BTS. Il omet le champ `Distance`, calculé ici en miles de grand cercle depuis les coordonnées OurAirports; les métriques du modèle reposent donc sur cette distance dérivée. Les filtres indiquent toujours la couverture importée et ne créent pas de vols après le 31 mars 2025.
+
+Pour reproduire cette importation sur un clone, télécharger le Parquet public republié puis exécuter le script et les deux tâches Spark :
+
+```powershell
+New-Item -ItemType Directory -Force data/raw/bts | Out-Null
+Invoke-WebRequest https://data.mathvsvibes.com/bts/bts_2025.parquet -OutFile data/raw/bts/bts_2025_mirror.parquet
+docker compose build tools
+docker compose run --rm tools python -m flight.import_bts_mirror
+docker compose run --rm batch python -m flight.batch /data/raw/bts/2025-01.csv /data/raw/bts/2025-02.csv /data/raw/bts/2025-03.csv
+docker compose run --rm train
+```
+
+Le script refuse une autre année, un total annuel inattendu ou un compte de janvier différent de 539 747. L'alternative qui télécharge les ZIP officiels reste documentée ci-dessous. `data-ci/` demeure réservé aux tests.
 
 ```sh
 docker compose build tools

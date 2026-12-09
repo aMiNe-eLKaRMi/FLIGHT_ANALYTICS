@@ -1,6 +1,6 @@
 # Recette de livraison — Flight Analytics
 
-**Verdict technique : prêt pour la démonstration locale.** Le choix de GraphFrames reste soumis à l'enseignante. Cette réserve touche F08 et A07. Le calcul formel couvre **17 critères validés sur 19, soit 89,5 %**. Le [tableau de traçabilité](10_REQUIREMENTS_TRACEABILITY.md) distingue validation technique et validation pédagogique.
+**Verdict technique : prêt pour la démonstration locale sur données BTS republiées, avec provenance et distance dérivée documentées.** Le choix de GraphFrames reste soumis à l'enseignante. Cette réserve touche F08 et A07. Le calcul formel couvre **17 critères validés sur 19, soit 89,5 %**. Le [tableau de traçabilité](10_REQUIREMENTS_TRACEABILITY.md) distingue validation technique et validation pédagogique.
 
 ## État de départ et livraison
 
@@ -12,12 +12,12 @@ La livraison ajoute le premier trimestre BTS, le rapprochement historique de PBI
 
 | Domaine | Résultat |
 |---|---|
-| Historique | 1 645 503 vols, 333 codes observés, 317 266 retards et taux de 19,69 %. Résultats contrôlés en lisant les CSV indépendamment de Spark. |
-| Géographie | 5 886 non-appariements de janvier ramenés à zéro par l'alias PBI ↔ fiche OurAirports. Les vols historiques gardent leur code source. |
+| Historique | 1 645 503 vols, 333 codes observés, 317 266 retards et taux de 19,69 %. Deux exécutions Spark et un recalcul Python indépendant concordent. La source chargée est un repack tiers déclaré BTS; les ZIP mensuels officiels ne sont pas localement disponibles. |
+| Géographie | 0 origine ou destination sans coordonnées après le rapprochement du code PBI. Le miroir omet `Distance`; le pipeline calcule la distance de grand cercle en miles depuis OurAirports pour chacun des 1 645 503 vols. |
 | Reproductibilité | Deux publications distinctes sur les mêmes trois CSV. Comparaison symétrique de 680 595 agrégats journaliers, 333 aéroports, 333 hubs et 1 559 076 fréquences de retard. |
 | Graphe | 5 914 liaisons dans le stockage de consultation et 333 hubs. Poids et degrés recalculés à partir des CSV. |
 | Streaming | Collectes réelles, fenêtres simulées séparées, vérification du watermark et reprise du checkpoint. Une nouvelle capture réelle est apparue automatiquement dans Chromium. |
-| Prédiction | Forêt sélectionnée sur validation. Test mars : F1 0,3525, rappel 76,42 %, AUC ROC 0,6171 et PR AUC 0,2507. Sur ce même test au seuil d'origine, l'ancienne régression a un F1 de 0,0011, un rappel de 0,05 %, un AUC ROC de 0,6199 et un PR AUC de 0,2647. La hausse du rappel tient notamment au choix du seuil. |
+| Prédiction | Arbre de décision sélectionné sur validation (F1 0,3827; seuil 0,46). Test du 18 au 31 mars : F1 0,3514, rappel 82,74 %, ROC AUC 0,5995, PR AUC 0,2103 et Brier 0,2545. Le modèle reste expérimental. |
 | Sécurité | Aucun secret actif trouvé dans les objets Git audités. Zéro vulnérabilité connue signalée par les nouveaux audits Python et npm. |
 
 L'ancienne régression discrimine légèrement mieux selon l'AUC sur ce test commun. La forêt a été sélectionnée par F1 sur la validation du nouveau protocole, indépendamment du test. Les faux positifs et la calibration du nouveau score limitent son utilisation à la démonstration. Voir [le rapport ML](03_ML_OPTIMIZATION.md).
@@ -38,16 +38,16 @@ La collecte continue dépend de l'accès OpenSky, de son quota et de la couvertu
 
 Le déploiement Compose sépare React, FastAPI, le collecteur et le consommateur Spark. Il réutilise le snapshot historique et le modèle sauvegardés sous Windows. Les activités batch et apprentissage sont déclenchées à la demande. Voir [la recette Docker](DOCKER_DEPLOYMENT_REPORT.md) et [la publication GitHub](GITHUB_PUBLICATION_REPORT.md).
 
-## Revalidation du 9 décembre 2026 — corrections et limites
+## Revalidation finale du 9 décembre 2026
 
-Cette section décrit le checkout Windows actuel et complète les résultats historiques ci-dessus. Elle ne remplace pas les résultats du snapshot réel de 1 645 503 vols, lequel n'est pas présent dans ce checkout.
+Cette revalidation restaure le jeu historique local à partir d'un miroir public tiers et met à jour les preuves antérieures. Les chiffres ci-dessous décrivent le modèle livré courant.
 
 ### État des données et des services
 
-- `data/` ne contient pas de fichiers BTS ni de snapshot préparé. Seul le téléchargement OurAirports a abouti. Le téléchargement officiel du ZIP BTS (janvier 2025) a échoué avec une fermeture/réinitialisation de connexion dans Docker, PowerShell et Chromium. Le fichier officiel est répertorié par le [catalogue PREZIP du BTS](https://transtats.bts.gov/PREZIP/); cette disponibilité ne signifie pas que le fichier a été récupéré localement.
-- L'échantillon synthétique `data-ci/` contient 1 280 vols et couvre le 01/01/2025 au 09/02/2025. Il a servi aux validations isolées. L'interface actuellement en service affiche explicitement « Simulation · OurAirports » et ne doit pas être interprétée comme la vue du snapshot historique réel.
-- `.env` cible `./data`; les conteneurs API/web déjà lancés conservaient leur montage antérieur sur l'échantillon CI. Le service web et l'API étaient healthy après la reconstruction du frontal. Redémarrer l'API sur `data/` avant d'avoir produit le snapshot rendrait l'historique indisponible.
-- Aucune capture ADS-B ni identité OpenSky utilisable n'est disponible. Le texte fourni contient un `clientSecret` littéral de remplacement (`COLLER_ICI_MON_CLIENT_SECRET_OPENSKY`), et non un secret. Il n'a pas été écrit ni envoyé. Aucun collecteur OpenSky authentifié n'a donc été lancé. L'état du conteneur streaming et les mesures du profil live consignés dans les précédents rapports sont des résultats antérieurs; ils ne constituent pas une validation live authentique de cette revalidation.
+- Au début du contrôle, `data/` ne contenait pas encore de snapshot historique et le téléchargement du ZIP officiel BTS a échoué avec une connexion réinitialisée. Une recherche ultérieure a trouvé le Parquet annuel public tiers décrit dans la section de revalidation finale.
+- L'échantillon synthétique `data-ci/` contient 1 280 vols, du 1er janvier au 9 février 2025. Il reste isolé pour les tests; l'interface courante utilise le lot BTS republié de janvier à mars.
+- `.env` pointe désormais vers `./data` pour l'historique. L'API et le frontal ont été reconstruits et recréés sur ce répertoire; le tableau signale la couverture qui se termine au 31 mars 2025.
+- Le collecteur OpenSky est authentifié avec le secret fourni, conservé dans le fichier local ignoré par Git et monté en lecture seule. Au dernier contrôle, 25 captures étaient persistées, 23 positions figuraient dans l'instantané et les services collector/streaming étaient healthy. Le secret lui-même n'est présent dans aucun rapport ni artefact publié.
 
 ### Corrections et résultats rejoués
 
@@ -80,9 +80,17 @@ Les identifiants OpenSky fournis après le premier bilan ont été enregistrés 
 
 ### Historique BTS et verdict
 
-Une recherche ciblée dans les répertoires de projet, téléchargements, pièces jointes, WSL et volumes Docker n'a retrouvé aucun CSV mensuel BTS, ZIP, Parquet historique ou SQLite réel. Le seul `flight-analytics.csv` retrouvé est un petit agrégat de 1,6 Ko, insuffisant pour reconstruire les vols. La résolution DNS BTS fonctionne, mais les téléchargements HTTPS sont réinitialisés depuis Windows et WSL, y compris avec reprise et tentatives espacées; le téléchargement précédent depuis Docker avait été interrompu. Le [catalogue BTS PREZIP](https://transtats.bts.gov/PREZIP/) liste les fichiers mensuels attendus, mais leur présence au catalogue ne prouve pas leur récupération locale.
+Les ZIP originaux de [BTS PREZIP](https://transtats.bts.gov/PREZIP/) restent inaccessibles depuis ce réseau : la connexion HTTPS est réinitialisée. Une source complète de remplacement a été trouvée : [MATH vs VIBES — données EP 01](https://mathvsvibes.com/data/ep-01/), qui décrit un Parquet annuel republié à partir de « Reporting Carrier On-Time Performance », avec les colonnes, la source BTS et le statut de domaine public.
 
-Le pipeline Spark, le réentraînement ML réel et les références de 1 645 503 vols ne peuvent donc pas être validés dans ce checkout. Les métriques 0,8434/0,8571 restent exclusivement celles de la simulation. OpenSky réel, streaming, intégration frontend, persistance Docker, tests et publication sont validés; la préparation du snapshot BTS reste bloquée par la connexion au serveur officiel. **Verdict : démonstration live fonctionnelle, mais pas encore prête pour soutenir les résultats historiques BTS.**
+Le Parquet 2025 a été téléchargé le 9 décembre 2026. SHA-256 : `85b6fd78ec2550a00d50e713a4eeaed84d5e5ffac6d093367dad16c8870169b3`. Spark confirme 7 001 619 lignes pour l'année. Les comptes de janvier, février et mars sont respectivement 539 747, 504 884 et 600 872; janvier concorde avec la fiche indépendante de [DoltHub `timsehn/bts-ontime`](https://www.dolthub.com/repositories/timsehn/bts-ontime). Le premier trimestre couvre 1 645 503 lignes. La validation des comptes atteste la couverture, mais ne remplace pas une comparaison binaire avec les trois ZIP BTS originaux; les comptes de février et mars n'ont pas été recoupés séparément avec les archives officielles.
+
+`flight.import_bts_mirror` normalise les champs et génère `data/raw/bts/2025-01.csv`, `2025-02.csv` et `2025-03.csv`, plus le manifeste local `source_provenance.json`. Le batch Spark a été exécuté deux fois. Chaque exécution a accepté 1 645 503 lignes, sans rejet ni doublon, du 2025-01-01 au 2025-03-31. Le recalcul Python indépendant confirme 30 640 annulations, 3 817 déroutements, 1 611 046 retards renseignés hors annulations/déroutements, 317 266 retards d'au moins 15 minutes, 8 030 228 minutes de retard cumulées, 5 914 routes et 333 hubs. Il n'y a aucun code d'aéroport sans coordonnées.
+
+Le Parquet tiers ne contient pas `Distance`. Pour la totalité des lignes, Spark calcule donc une distance de grand cercle en miles à partir de latitudes et longitudes OurAirports. La statistique `distance_derived_from_airports` et les métadonnées du miroir sont conservées dans la qualité du lot. Ces distances ne sont pas le champ opérationnel BTS.
+
+Le modèle chronologique a été entraîné sur les vols réels normalisés. Historique : 2025-01-01–2025-01-20; apprentissage déterministe de 180 000 lignes : 2025-01-21–2025-03-03; validation : 265 589 lignes du 4 au 17 mars; test final : 271 249 lignes du 18 au 31 mars. L'arbre sélectionné sur validation (F1 0,3827, seuil 0,46) atteint sur le test F1 0,3514, précision 22,30 %, rappel 82,74 %, ROC AUC 0,5995, PR AUC 0,2103 et Brier 0,2545. Sa forte proportion de faux positifs limite l'emploi au cadre de démonstration.
+
+La configuration locale pointe maintenant vers `./data`; elle ne remplace pas le snapshot par la simulation `data-ci/`. Le smoke API réussit, le conteneur Linux vérifie la parité de 30 prédictions avec un écart maximal nul, les 18 tests Playwright réussissent, et les services `web`, `api`, `collector`, `streaming` sont healthy. Les 13 tests Python et 3 scénarios Spark ont aussi réussi. **Verdict : le pipeline et l'interface utilisent désormais des données BTS republiées complètes pour le premier trimestre; la provenance tierce et la distance dérivée sont les réserves explicites, et non l'absence de données.**
 
 ## Lancement
 

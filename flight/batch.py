@@ -12,11 +12,11 @@ from .common import DATA, atomic_json, now, spark_session
 
 FIELDS = {
     "flight_date": (("FlightDate", "flight_date"), "date"),
-    "carrier": (("Reporting_Airline", "OP_UNIQUE_CARRIER", "UniqueCarrier", "carrier"), "code"),
+    "carrier": (("Reporting_Airline", "OP_UNIQUE_CARRIER", "OP_CARRIER", "UniqueCarrier", "op_carrier", "carrier"), "code"),
     "origin": (("Origin",), "code"),
     "destination": (("Dest", "destination"), "code"),
-    "flight_number": (("Flight_Number_Reporting_Airline", "OP_CARRIER_FL_NUM", "FlightNum", "flight_number"), "string"),
-    "scheduled_dep": (("CRSDepTime", "scheduled_dep"), "int"),
+    "flight_number": (("Flight_Number_Reporting_Airline", "OP_CARRIER_FL_NUM", "FlightNum", "flight_num", "flight_number"), "string"),
+    "scheduled_dep": (("CRSDepTime", "crs_dep_time", "scheduled_dep"), "int"),
     "distance": (("Distance",), "double"),
     "dep_delay": (("DepDelay", "dep_delay"), "double"),
     "arr_delay": (("ArrDelay", "arr_delay"), "double"),
@@ -125,6 +125,18 @@ def build(spark, paths, source):
             for column in ("name", "iso_country", "latitude", "longitude")
         ))
         enriched = enriched.join(F.broadcast(reference), side, "left")
+    # Some faithful BTS repacks omit the published Distance column. In that case,
+    # derive great-circle miles from the joined airport coordinates and record
+    # the number of derived values in the quality manifest.
+    distance_missing = flights.where(F.col("distance").isNull()).count()
+    lat1, lat2 = F.radians(F.col("origin_latitude")), F.radians(F.col("destination_latitude"))
+    lon1, lon2 = F.radians(F.col("origin_longitude")), F.radians(F.col("destination_longitude"))
+    haversine = (
+        F.pow(F.sin((lat2 - lat1) / 2), 2)
+        + F.cos(lat1) * F.cos(lat2) * F.pow(F.sin((lon2 - lon1) / 2), 2)
+    )
+    derived_distance = 2 * F.lit(3958.7613) * F.asin(F.sqrt(F.least(F.lit(1.0), F.greatest(F.lit(0.0), haversine))))
+    enriched = enriched.withColumn("distance", F.coalesce("distance", derived_distance))
     enriched = enriched.withColumn("year", F.year("flight_date")).persist()
     enriched.write.partitionBy("year").parquet((store / run / "flights").as_posix())
     airports.write.parquet((store / run / "airports").as_posix())
@@ -150,7 +162,11 @@ def build(spark, paths, source):
         "files": [path.name for path in paths], "from": stats.pop("from"), "to": stats.pop("to"),
         "raw": total, "accepted": accepted, "rejected": total - valid_count,
         "duplicates": valid_count - accepted, "missing": stats, "rdd_top": rdd_top,
+        "distance_derived_from_airports": distance_missing,
     }
+    provenance_path = DATA / "raw/bts/source_provenance.json"
+    if provenance_path.is_file():
+        quality["provenance"] = json.loads(provenance_path.read_text(encoding="utf-8"))
     edges = spark.sql("""
         SELECT origin AS src, destination AS dst, COUNT(*) AS weight
         FROM flights_history WHERE origin <> destination GROUP BY origin, destination

@@ -25,6 +25,9 @@ def download(url, path):
     try:
         with requests.get(url, timeout=(15, 120), stream=True) as response:
             response.raise_for_status()
+            # requests does not decompress a streamed raw body unless enabled;
+            # OurAirports can negotiate Content-Encoding: gzip on its CSV URL.
+            response.raw.decode_content = True
             with temporary.open("wb") as target:
                 shutil.copyfileobj(response.raw, target)
         temporary.replace(path)

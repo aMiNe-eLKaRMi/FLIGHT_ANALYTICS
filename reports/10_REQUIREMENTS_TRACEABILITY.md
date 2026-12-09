@@ -27,18 +27,18 @@ Le statut couvre les scénarios et les données effectivement vérifiés dans l'
 
 **Conformité formelle vérifiée : 17/19 = 89,5 %.** Le numérateur compte uniquement les exigences au statut VALIDÉ. Les deux autres lignes correspondent à une même réserve pédagogique sur GraphFrames. Les statuts portent sur le cahier des charges. Le rapport final distingue les limites et vérifications complémentaires.
 
-## État de revalidation du checkout — 9 décembre 2026
+## État final de revalidation — 9 décembre 2026
 
-La table ci-dessus conserve les preuves de la recette historique réelle. Cette revalidation précise l'état disponible sur le checkout courant, et ne requalifie pas les résultats du passé comme des fichiers présents aujourd'hui.
+La configuration active du checkout a été mise à jour : l'application utilise maintenant `./data`, qui contient un Parquet BTS republié, trois CSV normalisés, le batch et le modèle réentraîné. Les ZIP originaux du portail BTS restent inaccessibles depuis ce réseau; la provenance tierce et le calcul substitutif de la distance sont explicités.
 
 | Domaine | État actuel | Preuve ou limite |
 |---|---|---|
-| F01–F02 / A01–A03 · batch, nettoyage, SQL, géographie | Partiellement validés sur ce checkout | Les scénarios Spark tournent et le référentiel OurAirports est présent; aucun CSV BTS ou snapshot brut réel retrouvé. Le serveur BTS réinitialise la connexion. Les 1 645 503 vols restent une mesure historique du rapport. |
-| F03–F06, F09–F10 / A04–A05 · dashboard, retard, ML, qualité, export | Validés sur simulation; validation historique réelle à rejouer | Tests API/Playwright complets et modèle chronologique sur 1 280 entrées CI. Aucun nouveau score ML réel n'est produit dans ce checkout. |
+| F01–F02 / A01–A03 · batch, nettoyage, SQL, géographie | Validés sur données BTS republiées | 1 645 503 vols acceptés deux fois sans rejet ni doublon; recalcul Python indépendant concordant; 0 code d'aéroport sans coordonnées. Les ZIP mensuels bruts ne sont pas récupérés. |
+| F03–F06, F09–F10 / A04–A05 · dashboard, retard, ML, qualité, export | Validés sur le snapshot réel republié | API, historique, filtres, graphe, export, prédiction et qualité; modèle chronologique entraîné et test mars. `data-ci/` reste seulement un fixture synthétique. |
 | F07 / A06 · OpenSky et Structured Streaming | Validé en réel sur la fenêtre observée | OAuth2, captures `OpenSky direct`, fenêtres Spark, checkpoint et mise à jour UI sans rechargement; redémarrage Compose et persistance réussis. Les quotas 429 et la reprise 401 restent couverts par tests simulés/unitaires. |
-| F08 / A07 · graphe | Technique validée historiquement; accord pédagogique requis | GraphFrames n'a pas été remplacé. Cette revalidation ne permet pas de recalculer le graphe réel sans sources BTS. |
-| A08 · secrets et démo | Validation réelle OpenSky obtenue; historique incomplet | Fichier local ignoré de Git, secret Compose read-only et captures réelles. Aucun secret n'est publié. |
+| F08 / A07 · graphe | Technique validée; accord pédagogique requis | GraphFrames reconstruit 5 914 routes et 333 hubs depuis les vols republiés. |
+| A08 · secrets et démo | Validé pour la démo locale | Fichier local ignoré de Git, secret Compose read-only et captures OpenSky; aucun secret n'est publié. |
 | Tests d'interface | Validés | Chromium, 18/18 tests, 4 dimensions, sept pages; pagination multi-page couverte avec 26 entrées de fixture et désactivée sur le jeu réel de trois aéroports. |
 | Redémarrage Docker | Validé pour les services disponibles | `down` sans `-v`, puis `up --profile live --build --wait`; web/api/collector/streaming healthy et checkpoint conservé. Le profil tools demeure une tâche ponctuelle. |
 
-La conformité des résultats historiques est donc distincte de la disponibilité des données dans ce checkout. La démonstration live peut être montrée; la validation sur le snapshot BTS reste bloquée par l'absence des archives et l'accès au serveur.
+Réserve restante : la source complète est un repack public tiers déclaré BTS, contrôlé par l'année totale et le compte indépendant de janvier. Les comptes de février et mars n'ont pas été comparés directement aux ZIP mensuels officiels, qui demeurent inaccessibles depuis ce poste.

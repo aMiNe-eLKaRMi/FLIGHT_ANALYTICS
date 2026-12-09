@@ -35,7 +35,7 @@ flowchart LR
 
 Janvier–mars 2025 totalise **1 645 503 vols**, 30 640 annulations, 3 817 déroutements et 317 266 retards d'au moins 15 minutes sur 1 611 046 retards renseignés, soit **19,69 %**. Le calcul Python indépendant relit les CSV et retrouve les résultats Spark. Les 5 886 non-appariements de janvier relevaient du code PBI, ancien code d'une fiche d'aéroport OurAirports. Après rapprochement documenté, les trois mois n'ont plus de vol sans appariement de départ ou d'arrivée dans ce snapshot.
 
-La forêt aléatoire obtient un F1 de **0,3525** et un AUC ROC de **0,6171** sur les 271 249 lignes du test de mars. Le rappel atteint 76,42 %, avec une précision de 22,91 %. Les faux positifs et la calibration limitent l'intérêt opérationnel du score. Le rapport ML détaille l'ancien modèle sur la même période, les courbes, les matrices et le protocole.
+Le modèle effectivement sélectionné sur validation est l'**arbre de décision** (F1 validation 0,3827, seuil 0,46). Sur les 271 249 vols admissibles du test du 18 au 31 mars, il obtient F1 **0,3514**, AUC ROC **0,5995**, PR AUC **0,2103**, précision 22,30 % et rappel 82,74 %. Ce score est expérimental : les faux positifs restent nombreux et la distance est dérivée des aéroports, car le miroir ne publie pas la distance BTS.
 
 ## Scénario de soutenance
 
@@ -58,8 +58,8 @@ La forêt aléatoire obtient un F1 de **0,3525** et un AUC ROC de **0,6171** sur
 
 Après configuration des identifiants OAuth2 fournis, OpenSky a authentifié le collecteur Docker et fourni des captures ADS-B réelles. Au dernier relevé, onze captures étaient persistées; Structured Streaming avait traité 236 événements sur cinq fenêtres, sans événement invalide, et l'interface affichait 23 positions du dernier snapshot. Une nouvelle capture apparaît sans rechargement. Les quatre conteneurs live sont revenus healthy après un arrêt/redémarrage Compose sans suppression de volumes; le checkpoint et les fenêtres sont restés présents.
 
-Le frontend et ses 18 tests Playwright passent, ainsi que les 13 tests Python, 3 scénarios Spark, le smoke test et 30 comparaisons Spark/API exactes sur le modèle synthétique. Les filtres permettent 2026 mais expliquent l'absence de vols après le 9 février 2025 dans l'échantillon chargé.
+Le frontend et ses **18 tests Playwright** passent, ainsi que les 13 tests Python, 3 scénarios Spark, le smoke test et 30 comparaisons Spark/API exactes sur le modèle réel. Les filtres permettent de choisir 2026, indiquent que les données disponibles s'arrêtent au 31 mars 2025 et ne renvoient aucun vol hors couverture.
 
-Le snapshot BTS réel n'a pas pu être restauré : aucun fichier mensuel, Parquet ou SQLite historique n'a été retrouvé dans le projet, les téléchargements Windows/WSL/Docker du serveur officiel ont été réinitialisés, et le CSV agrégé retrouvé dans Downloads ne fait que 1,6 Ko. Les anciens résultats 1 645 503 vols et le F1 réel restent des preuves historiques à distinguer des données présentes. Le détail est dans le [rapport de recette actualisé](reports/FINAL_ACCEPTANCE_REPORT.md).
+Le snapshot local provient du Parquet annuel republié par MATH vs VIBES, qui déclare le BTS « Reporting Carrier On-Time Performance » comme source. Le contrôle constate 7 001 619 lignes en 2025, dont 539 747 en janvier; ce dernier total concorde avec la documentation indépendante de la base DoltHub BTS. Les archives ZIP mensuelles officielles ne sont toujours pas récupérables depuis ce poste. Cette différence de provenance est signalée dans les rapports et le manifeste; l'application n'étiquette pas les données comme simulation. Voir le [rapport de recette](reports/FINAL_ACCEPTANCE_REPORT.md).
 
 [Installation](README.md) · [Traçabilité](reports/10_REQUIREMENTS_TRACEABILITY.md) · [Captures](reports/screenshots) · [Optimisation ML](reports/03_ML_OPTIMIZATION.md)
