@@ -1,44 +1,60 @@
 # Traçabilité du cahier des charges
 
-Le statut couvre les scénarios et les données effectivement vérifiés dans l'installation locale. L'accord pédagogique sur GraphFrames est séparé du résultat technique.
+Cette matrice sépare les exigences techniques observables dans le code et les démarches administratives qui exigent une preuve extérieure au dépôt. Les statuts sont réévalués après exécution du job natif GraphX sur le snapshot réel. Les cases de preuve sont complétées uniquement par des sorties de commandes ou des tests réellement exécutés.
 
-| ID | Statut | Preuve principale |
+## Exigences officielles — Projet.pdf
+
+| Exigence | État | Preuve / remarque |
 |---|---|---|
-| F01 — Import | VALIDÉ | Trois mois BTS CSV réels, référentiel OurAirports, JSON OpenSky et test Spark JSON/CSV. |
-| F02 — Nettoyage | VALIDÉ | Contrôles et normalisation Spark. Tests de doublons, valeurs invalides et alias historique PBI. |
-| F03 — Vue d'ensemble | VALIDÉ | Playwright concorde les KPI avec l'API et vérifie une sélection combinée. Le recalcul CSV confirme les nombres. |
-| F04 — Retards | VALIDÉ | Distribution, moyennes, médianes, annulations et déroutements. Contrôle de l'export sur un transporteur. |
-| F05 — Géographie | VALIDÉ | Carte Leaflet, recherche IATA/ICAO, liaisons filtrées, zoom et détails des aéronefs. |
-| F06 — Prédiction | VALIDÉ | Trois classificateurs, périodes distinctes, score et erreurs formulaire. Parité avec MLlib sur 50 lignes. |
-| F07 — Streaming | VALIDÉ | Collecte OpenSky/OAuth2 intégrée, checkpoint, watermark, fenêtres enrichies (distincts, états, pays, positions), périodes selon couverture, état quota/reprise et actualisation navigateur sans rechargement. |
-| F08 — Graphe | VALIDATION PÉDAGOGIQUE REQUISE | Contrôle exhaustif des poids et des degrés. GraphFrames est l'implémentation vérifiée. |
-| F09 — Exports | VALIDÉ | Test Playwright du fichier CSV filtré et comparaison du volume exporté avec l'API. |
-| F10 — Qualité et provenance | VALIDÉ | Compteurs comparés, fichiers d'origine, période, date de calcul, champs manquants et sources distinctes. |
-| A01 — Import et qualité | VALIDÉ | 1 645 503 lignes, rapport de qualité, données brutes conservées. |
-| A02 — Reproductibilité | VALIDÉ | Deux batchs distincts. Comparaison SQLite symétrique de quatre tables. |
-| A03 — SQL Spark | VALIDÉ | `flight/analytics.sql` et requêtes Spark des liaisons. Agrégats vérifiés indépendamment. |
-| A04 — Dashboard | VALIDÉ | Sept pages utilisées avec Playwright. Provenance et période vérifiées. |
-| A05 — Évaluation MLlib | VALIDÉ | Chronologie, baseline, matrices, ROC, PR, calibration, F1 et score de référence. |
-| A06 — Démonstration streaming | VALIDÉ | Positions, trajectoires réelles disponibles, agrégats temps réel, détails, filtres, couverture, exactitude des distincts et mise à jour automatique vérifiés. |
-| A07 — Connectivité | VALIDATION PÉDAGOGIQUE REQUISE | 333 hubs et 5 914 liaisons dans le stockage de consultation, degrés recomputés. Accord GraphFrames requis. |
-| A08 — Collecte et secrets | VALIDÉ | Authentification réelle, erreurs contrôlées, absence des valeurs du fichier local de l'historique, audits des dépendances. |
-| A09 — Reproductibilité et démo | VALIDÉ | Installation, préparation, lancement et arrêt documentés. Commandes et scénario de démonstration. |
-| Kafka, PostgreSQL, Docker, GBTClassifier et PageRank | FACULTATIF | Démonstration locale avec fichiers, SQLite et GraphFrames. L'expérimentation ML compare les trois modèles obligatoires. |
+| Cas d'usage distribué concret | PASS | Analyse du trafic aérien historique et des retards BTS. |
+| Document descriptif et spécifications | PASS | Cahier fonctionnel du rapport académique et vues applicatives documentées. |
+| Création d'une base de données | PASS | SQLite de consultation et Parquet, fichiers liés au snapshot courant. |
+| RDD | PASS | `map` et `reduceByKey` dans l'agrégation de vols par compagnie. |
+| DataFrames | PASS | Nettoyage, jointures, agrégations et écritures Parquet Spark. |
+| Spark SQL | PASS | `flight/analytics.sql` et agrégation SQL de routes. |
+| Spark Streaming | PASS | Structured Streaming, fenêtres et checkpoint persisté. |
+| MLlib | PASS | Régression logistique, arbre et forêt; modèle final Decision Tree. |
+| GraphX natif | PASS | Compilation Docker, graphe déterministe, batch de fixture, recalcul historique et comparaisons exhaustives dans `05_GRAPH_VALIDATION.md`. |
+| Application fonctionnelle | PASS | Sept vues React et API FastAPI; suites navigateur exécutées après l'intégration GraphX, dont le contrôle des résultats Réseau. |
+| Rapport objectif, spécifications, étapes | PASS | Sections rapport académique et 23 phases reconstituées à partir des artefacts et commits. |
 
-**Conformité formelle vérifiée : 17/19 = 89,5 %.** Le numérateur compte uniquement les exigences au statut VALIDÉ. Les deux autres lignes correspondent à une même réserve pédagogique sur GraphFrames. Les statuts portent sur le cahier des charges. Le rapport final distingue les limites et vérifications complémentaires.
+## Exigences internes F01–F10 et A01–A09
 
-## État final de revalidation — 9 décembre 2026
+| ID | Exigence | État | Preuve / remarque |
+|---|---|---|---|
+| F01 | Import | PASS | CSV historiques, référentiel aéroports et JSON OpenSky. |
+| F02 | Nettoyage | PASS | Normalisation, validation et déduplication Spark, compteurs qualité. |
+| F03 | Vue d'ensemble | PASS | API et dashboard, concordance vérifiée par les suites d'interface déjà consignées. |
+| F04 | Retards | PASS | Agrégats, distributions, fréquences et exports. |
+| F05 | Géographie | PASS | Carte, recherche IATA/ICAO, routes et observations. |
+| F06 | Prédiction | PASS | Modèle final chargé; seuil et métriques vérifiés dans JSON lié au snapshot. |
+| F07 | Streaming | PASS | Collecte OAuth2 et Structured Streaming observés; renouvellement naturel après 1 800 s, suivi d'une capture réussie. |
+| F08 | Graphe | PASS | Job natif, parité des 5 914 routes et degrés des 333 sommets; page Réseau alimentée par GraphX. |
+| F09 | Exports | PASS | Tests Playwright et routes d'export existantes. |
+| F10 | Qualité et provenance | PASS | Manifeste, empreintes et limite de provenance documentés. |
+| A01 | Import et qualité | PASS | Snapshot contrôlé: 1 645 503 vols. |
+| A02 | Reproductibilité | PASS | Procédure Docker et sorties Parquet/SQLite versionnées par exécution. |
+| A03 | SQL Spark | PASS | Requêtes d'agrégation Spark SQL. |
+| A04 | Dashboard | PASS | Sept vues accessibles; tests Chromium documentés. |
+| A05 | Évaluation MLlib | PASS | Séparation chronologique, comparaison multi-modèles et métriques. |
+| A06 | Démonstration streaming | PASS | Positions et fenêtres de streaming consultables dans l'interface. |
+| A07 | Connectivité | PASS | Hubs, degrés et volumes GraphX validés via Parquet, SQLite, API et Playwright. |
+| A08 | Collecte et secrets | PASS | Collecte OAuth2 réelle; après 1 800 s, renouvellement naturel journalisé à 14:44:57 UTC et capture de 34 états réussie à 14:44:58. Aucun jeton n'est journalisé. |
+| A09 | Reproductibilité et démonstration | PASS | Instructions Docker et scénario documentés. |
 
-La configuration active du checkout a été mise à jour : l'application utilise maintenant `./data`, qui contient un Parquet BTS republié, trois CSV normalisés, le batch et le modèle réentraîné. Les ZIP originaux du portail BTS restent inaccessibles depuis ce réseau; la provenance tierce et le calcul substitutif de la distance sont explicités.
+## Obligations administratives
 
-| Domaine | État actuel | Preuve ou limite |
+| Élément | État | Confirmation attendue |
 |---|---|---|
-| F01–F02 / A01–A03 · batch, nettoyage, SQL, géographie | Validés sur données BTS republiées | 1 645 503 vols acceptés deux fois sans rejet ni doublon; recalcul Python indépendant concordant; 0 code d'aéroport sans coordonnées. Les ZIP mensuels bruts ne sont pas récupérés. |
-| F03–F06, F09–F10 / A04–A05 · dashboard, retard, ML, qualité, export | Validés sur le snapshot réel republié | API, historique, filtres, graphe, export, prédiction et qualité; modèle chronologique entraîné et test mars. `data-ci/` reste seulement un fixture synthétique. |
-| F07 / A06 · OpenSky et Structured Streaming | Validé en réel sur la fenêtre observée | OAuth2, captures `OpenSky direct`, fenêtres Spark, checkpoint et mise à jour UI sans rechargement; redémarrage Compose et persistance réussis. Les quotas 429 et la reprise 401 restent couverts par tests simulés/unitaires. |
-| F08 / A07 · graphe | Technique validée; accord pédagogique requis | GraphFrames reconstruit 5 914 routes et 333 hubs depuis les vols republiés. |
-| A08 · secrets et démo | Validé pour la démo locale | Fichier local ignoré de Git, secret Compose read-only et captures OpenSky; aucun secret n'est publié. |
-| Tests d'interface | Validés | Chromium, 18/18 tests, 4 dimensions, sept pages; pagination multi-page couverte avec 26 entrées de fixture et désactivée sur le jeu réel de trois aéroports. |
-| Redémarrage Docker | Validé pour les services disponibles | `down` sans `-v`, puis `up --profile live --build --wait`; web/api/collector/streaming healthy et checkpoint conservé. Le profil tools demeure une tâche ponctuelle. |
+| Groupe de 3 à 4 personnes | NON VÉRIFIABLE | Renseigner les noms réels des membres. |
+| Validation du sujet par l'enseignante | NON VÉRIFIABLE | Joindre ou confirmer la validation de Pr. BENHADDI Meriem. |
+| Présentation de l'avancement en séance | NON VÉRIFIABLE | Fournir les dates ou traces des présentations. |
+| Date de remise | NON VÉRIFIABLE | Confirmer la date communiquée par l'enseignante. |
 
-Réserve restante : la source complète est un repack public tiers déclaré BTS, contrôlé par l'année totale et le compte indépendant de janvier. Les comptes de février et mars n'ont pas été comparés directement aux ZIP mensuels officiels, qui demeurent inaccessibles depuis ce poste.
+## Résultat quantifié
+
+- Exigences techniques explicites du document officiel : **11/11 vérifiées (100 %)**, sur la base des preuves listées ci-dessus. Ce pourcentage décrit le périmètre informatique vérifiable, pas une note académique.
+- Exigences internes F01–F10 et A01–A09 : **19/19 PASS techniquement (100 %)**, renouvellement OAuth2 naturel observé après la durée annoncée.
+- Obligations administratives : **0/4 vérifiables depuis le dépôt**; elles ne sont pas comptées dans les pourcentages techniques.
+
+Ne pas additionner les obligations administratives aux pourcentages de conformité technique. Les sources réelles sont un repack tiers du jeu BTS; l'absence d'accès aux ZIP originaux et la distance géographique dérivée restent des limites de provenance, non une substitution de données synthétiques. Voir [`FINAL_COMPLETION_REPORT.md`](FINAL_COMPLETION_REPORT.md) pour les résultats de test et statuts actualisés.

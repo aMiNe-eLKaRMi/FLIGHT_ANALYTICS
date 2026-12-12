@@ -1,5 +1,12 @@
 # Suivi de finalisation
 
+## État final — 12 décembre 2026
+
+- GraphFrames a été remplacé par un job Scala natif Apache Spark GraphX dans le batch et la page Réseau consomme ses sorties SQLite.
+- Parité historique exacte: 333 sommets, 5 914 routes, 1 645 503 vols; poids et degrés comparés exhaustivement avec les sorties antérieures et recalcul indépendant.
+- Python 17/17, Spark 3/3, GraphX déterministe 1/1, Playwright fonctionnel 19/19, Live 3/3, régressions CI 2/2, fixture CI isolée 1/1, parité 30/30, smoke et Ruff réussis.
+- Le rapport d'audit final et les rapports académiques sont les références pour le verdict courant. Les mentions historiques GraphFrames dans les audits précédents décrivent leur état à la date de ces audits.
+
 - Point de départ préservé dans la branche locale `audit-baseline-20261204`, au commit `0b953db`. Données et modèles existants conservés.
 - Priorité donnée aux scénarios navigateur, au suivi OpenSky continu et aux écarts vérifiables entre interface et stockage.
 - Environnement constaté : Windows, Conda spark, Ryzen 9 7845HX, environ 32 Go de RAM, RTX 4060 Laptop 8 Gio. Service initial répond sur le port 18427.

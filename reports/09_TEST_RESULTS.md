@@ -1,5 +1,25 @@
 # Résultats des tests de livraison
 
+## Revalidation GraphX et application — 12 décembre 2026
+
+| Suite / contrôle | Résultat |
+|---|---|
+| Python unittest | 17/17 PASS. |
+| Spark | 3/3 PASS: lecture/normalisation, batch SQL/RDD et Structured Streaming/checkpoint. |
+| GraphX Scala déterministe | 1/1 PASS; deux exécutions identiques, IDs, poids, degrés, volumes. |
+| Batch historique GraphX | PASS: 333 sommets, 5 914 routes, 1 645 503 vols, somme des degrés 11 828. Routes et degrés concordent exhaustivement avec les sorties GraphFrames archivées. |
+| Recalcul indépendant CSV | PASS: 1 645 503 vols; 5 914 routes; 333 hubs; 30 640 annulations; 3 817 déroutements; 317 266 retards ≥15 min; zéro origine/destination sans coordonnées. |
+| API/SQLite et navigateur Réseau | PASS: classement et première liaison identiques aux tables GraphX; Playwright confirme les volumes affichés et routes filtrées. |
+| Renouvellement OAuth2 naturel | PASS: après les 1 800 s annoncées, nouveau jeton journalisé à 14:44:57 UTC puis collecte réussie (34 états) à 14:44:58; aucune valeur de jeton dans les journaux. |
+| Playwright fonctionnel | 19/19 PASS, incluant les sept pages aux tailles 1920×1080, 1440×900, 768×1024 et 390×844, ainsi que thèmes, filtres et exports. |
+| Playwright Live | 3/3 PASS, périodes disponibles, filtres et actualisation de la carte. |
+| Régressions CI | 2/2 PASS; la fixture 1 280 vols a été validée séparément sur `data-ci-graphx`. Le test n'est pas exécuté contre le snapshot réel, qui sert 1 645 503 vols. |
+| Smoke HTTP | PASS: dashboard, filtres, export, graphe, MLlib et fenêtres streaming. |
+| Parité modèle / API | 30/30 prédictions, écart absolu maximal 0. |
+| Ruff | PASS: `python -m ruff check flight graphx scripts tests`. |
+
+Une exécution Playwright intégrale sur l'URL historique a aussi lancé par erreur un test conçu pour le fixture CI (attendu 1 280 / Simulation, reçu 1 645 503 / BTS). Les 24 autres tests ont réussi; le scénario de fixture a ensuite passé sur une instance isolée utilisant `data-ci-graphx`. Aucun test n'a été modifié pour cacher cette différence de jeu.
+
 | Vérification finale | Exécutés | Réussis | Échoués | Ignorés |
 |---|---:|---:|---:|---:|
 | Chromium / Playwright, scénarios de recette | 16 | 16 | 0 | 0 |

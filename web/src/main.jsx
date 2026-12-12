@@ -529,9 +529,11 @@ function AirportNetwork({ filter, onFilter }) {
         : <p className="empty">Aucune liaison géolocalisée pour ces filtres.</p>) : <Status result={routes}/>}
     </Panel>
     <div className="split">
-      <Panel title="Aéroports les plus connectés" caption="Degrés GraphFrames sur la période importée">
+      <Panel title="Aéroports les plus connectés" caption={`Degrés et volumes calculés par ${hubs.data?.graph_engine || 'Apache Spark GraphX'} sur le snapshot importé`}>
         <Paged result={hubs} page={page} setPage={setPage} columns={[
           ['code', 'Code'], ['incoming', 'Entrant'], ['outgoing', 'Sortant'], ['degree', 'Total'],
+          ['inbound_flights', 'Vols entrants', value => fmt(value)],
+          ['outbound_flights', 'Vols sortants', value => fmt(value)],
         ]}/>
       </Panel>
       <Panel title="Liaisons les plus fréquentes">

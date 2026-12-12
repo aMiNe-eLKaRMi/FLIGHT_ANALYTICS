@@ -5,7 +5,6 @@ from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
-from graphframes import GraphFrame
 from pyspark.sql import functions as F
 
 from .common import DATA, atomic_json, now, spark_session
@@ -171,12 +170,9 @@ def build(spark, paths, source):
         SELECT origin AS src, destination AS dst, COUNT(*) AS weight
         FROM flights_history WHERE origin <> destination GROUP BY origin, destination
     """).persist()
-    vertices = edges.select(F.col("src").alias("id")).union(edges.select("dst")).distinct()
-    graph = GraphFrame(vertices, edges)
-    hubs = (vertices.join(graph.inDegrees, "id", "left").join(graph.outDegrees, "id", "left")
-            .fillna(0, subset=["inDegree", "outDegree"]))
-    hubs.write.parquet((store / run / "hubs").as_posix())
-    edges.write.parquet((store / run / "routes").as_posix())
+    graph_input = store / run / "graphx-input"
+    edges.write.mode("overwrite").parquet(graph_input.as_posix())
+    vertices = edges.select(F.col("src").alias("code")).union(edges.select(F.col("dst").alias("code"))).distinct()
 
     serve = DATA / "serving"
     serve.mkdir(parents=True, exist_ok=True)
@@ -196,7 +192,6 @@ def build(spark, paths, source):
         connection.executemany("INSERT INTO daily VALUES (" + ",".join("?" * 16) + ")", cached_daily.toLocalIterator())
         active = airports.join(vertices.withColumnRenamed("id", "code"), "code", "left_semi")
         connection.executemany("INSERT INTO airports VALUES (?,?,?,?,?,?,?,?)", active.toLocalIterator())
-        connection.executemany("INSERT INTO hubs VALUES (?,?,?)", hubs.select("id", "inDegree", "outDegree").toLocalIterator())
         connection.execute("INSERT INTO quality VALUES (?)", (json.dumps(quality),))
         write_delay_histogram(connection, eligible)
         connection.executescript("""
@@ -205,8 +200,10 @@ def build(spark, paths, source):
             CREATE INDEX daily_origin ON daily(origin);
             CREATE INDEX daily_destination ON daily(destination);
         """)
-    atomic_json(serve / "current.json", quality)
+    quality["_graphx_input"] = graph_input.as_posix()
+    quality["_database"] = database.as_posix()
     print(json.dumps(quality, ensure_ascii=False))
+    return quality
 
 
 DATA_SQL = Path(__file__).with_name("analytics.sql").read_text(encoding="utf-8-sig")
@@ -222,11 +219,25 @@ def main():
         parser.error("Aucun fichier de vols. Utiliser flight.collect bts ou fournir un échantillon.")
     if any(path.suffix.lower() not in {".csv", ".json", ".jsonl"} or not path.is_file() for path in paths):
         parser.error("Entrées attendues : fichiers existants CSV, JSON ou JSONL.")
-    spark = spark_session("Flight Analytics Batch", graph=True)
+    spark = spark_session("Flight Analytics Batch")
     try:
-        build(spark, paths, args.source)
+        quality = build(spark, paths, args.source)
     finally:
         spark.stop()
+    from .graphx import publish_outputs, run_job
+    graph_input = Path(quality.pop("_graphx_input"))
+    database = Path(quality.pop("_database"))
+    run = quality["run"]
+    graph_output = DATA / "warehouse" / run / "graphx"
+    run_job(graph_input, graph_output)
+    spark = spark_session("Flight Analytics GraphX publication")
+    try:
+        graph_quality = publish_outputs(spark, graph_output, database, quality, graph_input)
+    finally:
+        spark.stop()
+    quality.update(graph=graph_quality, graph_engine="Apache Spark GraphX")
+    atomic_json(DATA / "serving" / "current.json", quality)
+    print(json.dumps({"run": run, "graph": graph_quality}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ import os
 import signal
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import requests
 
@@ -84,7 +84,7 @@ def check(component):
 
     try:
         payload = json.loads((LIVE_SERVING / f"{component}.json").read_text(encoding="utf-8"))
-        age = (datetime.now(timezone.utc) - datetime.fromisoformat(payload["heartbeat_at"])).total_seconds()
+        age = (datetime.now(UTC) - datetime.fromisoformat(payload["heartbeat_at"])).total_seconds()
         return age < 45 and payload.get(component) in {"actif", "quota"}
     except (ValueError, OSError, KeyError):
         return False

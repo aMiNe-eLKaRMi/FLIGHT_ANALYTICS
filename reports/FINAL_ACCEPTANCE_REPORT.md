@@ -1,6 +1,6 @@
 # Recette de livraison — Flight Analytics
 
-**Verdict technique : prêt pour la démonstration locale sur données BTS republiées, avec provenance et distance dérivée documentées.** Le choix de GraphFrames reste soumis à l'enseignante. Cette réserve touche F08 et A07. Le calcul formel couvre **17 critères validés sur 19, soit 89,5 %**. Le [tableau de traçabilité](10_REQUIREMENTS_TRACEABILITY.md) distingue validation technique et validation pédagogique.
+**Rapport historique de recette daté antérieurement.** Les paragraphes suivants conservent les preuves du snapshot et de l'interface examinés alors. La réserve GraphFrames et le calcul 17/19 sont désormais clos par l'intégration GraphX native. Pour l'état final au 12 décembre 2026, se référer au [rapport de finalisation](FINAL_COMPLETION_REPORT.md), à la [validation GraphX](05_GRAPH_VALIDATION.md) et à la [traçabilité actualisée](10_REQUIREMENTS_TRACEABILITY.md).
 
 ## État de départ et livraison
 

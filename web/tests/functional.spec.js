@@ -207,8 +207,11 @@ test('Menu latéral : texte et icônes contrastés au survol et au focus clavier
 
 test('Réseau : recherche IATA/ICAO, routes filtrées, zoom et classement paginé', async ({ page, request }) => {
   const result = await json(request,'/api/v1/network');
+  expect(result.graph_engine).toBe('Apache Spark GraphX');
   await page.goto('/#network');
   await expect(page.getByRole('cell',{name:result.items[0].code,exact:true}).first()).toBeVisible();
+  await expect(page.getByRole('columnheader',{name:'Vols entrants'})).toBeVisible();
+  await expect(page.getByRole('columnheader',{name:'Vols sortants'})).toBeVisible();
   for (const code of ['KJFK','KLAX']) {
     await page.getByRole('textbox',{name:'Rechercher un aéroport'}).fill(code);
     const airport = page.getByRole('button',{name:new RegExp('^'+code.slice(1)+' ·')});
@@ -229,6 +232,11 @@ test('Réseau : recherche IATA/ICAO, routes filtrées, zoom et classement pagin�
   } else {
     await expect(nextPage).toBeDisabled();
   }
+  await page.getByRole('button',{name:'Effacer',exact:true}).click();
+  if (result.has_more) await page.getByRole('button',{name:'Précédent'}).click();
+  await page.getByRole('heading',{name:'Aéroports les plus connectés'}).scrollIntoViewIfNeeded();
+  await page.screenshot({path:screenshots+'/graphx-network.png',fullPage:true,animations:'disabled'});
+  await page.screenshot({path:screenshots+'/graphx-network-proof.png',animations:'disabled'});
 });
 
 test('Réseau : pagination active avec 26 aéroports et désactivée en fin de liste', async ({ page }) => {

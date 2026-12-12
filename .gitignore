@@ -9,6 +9,7 @@ conda-env/
 .ruff_cache/
 data/
 data-ci/
+data-ci-graphx/
 __pycache__/
 *.pyc
 node_modules/

@@ -4,7 +4,7 @@ param(
 . "$PSScriptRoot/env.ps1"
 switch ($Action) {
     check {
-        Invoke-FlightPython -c "import pyspark, graphframes, fastapi, requests; print('PySpark', pyspark.__version__)"
+        Invoke-FlightPython -c "import pyspark, fastapi, requests; print('PySpark', pyspark.__version__)"
         java -version
         if ($LASTEXITCODE -ne 0) { throw 'Java indisponible.' }
         pnpm --version
@@ -27,6 +27,8 @@ switch ($Action) {
     test {
         Invoke-FlightPython -m unittest discover -s tests -v
         Invoke-FlightPython scripts/test_spark.py
+        Invoke-FlightPython scripts/test_graphx.py
+        Invoke-FlightPython -m ruff check flight graphx scripts tests
         Invoke-FlightPython scripts/smoke.py
         pnpm --dir web exec playwright test functional
     }

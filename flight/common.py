@@ -2,7 +2,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -13,7 +13,7 @@ LIVE_SERVING = Path(os.environ.get("FLIGHT_LIVE_SERVING", DATA / "serving")).res
 
 
 def now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def atomic_json(path, payload):
@@ -33,7 +33,7 @@ def atomic_json(path, payload):
         temporary.unlink(missing_ok=True)
 
 
-def spark_session(name, graph=False):
+def spark_session(name):
     import pyspark
     from pyspark.sql import SparkSession
 
@@ -51,15 +51,6 @@ def spark_session(name, graph=False):
         .config("spark.sql.shuffle.partitions", "8")
         .config("spark.driver.memory", os.environ.get("FLIGHT_SPARK_MEMORY", "3g"))
     )
-    if graph:
-        jars = sorted(Path(os.environ.get("FLIGHT_JARS", DATA / "jars")).glob("graphframes-*-0.11.0.jar"))
-        if len(jars) == 2:
-            builder = builder.config("spark.jars", ",".join(jar.as_uri() for jar in jars))
-        else:
-            builder = (
-                builder.config("spark.jars.packages", "io.graphframes:graphframes-spark4_2.13:0.11.0")
-                .config("spark.jars.repositories", "https://repo.maven.apache.org/maven2")
-            )
     spark = builder.getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     return spark

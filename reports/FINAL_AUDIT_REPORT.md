@@ -1,5 +1,7 @@
 # Audit final et recette réelle — Flight Analytics
 
+> Cette version d'audit précède l'intégration de GraphX. Les lignes qui mentionnent GraphFrames décrivent l'état constaté lors de cet audit et ne sont plus le verdict actuel. Voir [FINAL_COMPLETION_REPORT.md](FINAL_COMPLETION_REPORT.md) et [05_GRAPH_VALIDATION.md](05_GRAPH_VALIDATION.md) pour la validation du 12 décembre 2026.
+
 **Date :** 9 décembre 2026 (Africa/Casablanca)
 **Version auditée :** `main`, base `697d29e`; corrections de recette détaillées ci-dessous.
 **URL locale :** http://127.0.0.1:18427/

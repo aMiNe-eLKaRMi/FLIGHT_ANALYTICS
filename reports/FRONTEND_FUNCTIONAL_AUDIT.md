@@ -1,5 +1,9 @@
 # Audit fonctionnel du frontend
 
+## Mise à jour du 12 décembre 2026
+
+La page Réseau affiche les degrés et les volumes de trafic des hubs calculés par GraphX. Le classement est lu depuis l'API `network`, dont la première ligne et la route la plus fréquente ont été comparées au SQLite de service. Le test Playwright valide la provenance GraphX, les colonnes entrantes/sortantes, la recherche, la pagination et les routes avec filtres. La capture de pleine page [graphx-network.png](screenshots/graphx-network.png) montre les résultats sur le snapshot historique.
+
 Les captures d'origine sont dans [initial](screenshots/initial). Les tests utilisent un Chromium réel, une instance FastAPI locale, les données Spark publiées et le service OpenSky actif. La suite observe les URL et paramètres envoyés puis compare les réponses aux résultats visibles. Les scénarios ci-dessous correspondent aux tests nommés dans `web/tests/functional.spec.js`.
 
 | Page | Comportement initial ou constat d'audit | Correction ou vérification | Preuve et résultat |

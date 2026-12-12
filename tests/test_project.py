@@ -2,7 +2,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -60,7 +60,7 @@ class ApiTests(unittest.TestCase):
             aircraft INTEGER, latest TEXT, processed_at TEXT, aircraft_ids TEXT, airborne INTEGER,
             ground INTEGER, mean_altitude REAL, mean_speed REAL, countries TEXT, positions TEXT,
             PRIMARY KEY(source,zone,start))""")
-        current = datetime.now(timezone.utc).replace(microsecond=0)
+        current = datetime.now(UTC).replace(microsecond=0)
         stamp = current.isoformat().replace("+00:00", "Z")
         point = {"icao24":"abc123","callsign":"TEST1","latitude":34.0,"longitude":-7.0,
             "altitude":1200.0,"velocity":220.0,"heading":90.0,"on_ground":False,
@@ -104,7 +104,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.json()["status"], "no_data")
 
     def test_stream_analytics_reports_quota_and_reconnect_states_without_data(self):
-        stamp = datetime.now(timezone.utc).isoformat()
+        stamp = datetime.now(UTC).isoformat()
         (self.root / "collector.json").write_text(json.dumps({"collector":"quota","interval":120,
             "error":"HTTP 429","heartbeat_at":stamp}))
         (self.root / "stream.json").write_text(json.dumps({"stream":"actif","heartbeat_at":stamp}))

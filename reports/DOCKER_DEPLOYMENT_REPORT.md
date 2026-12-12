@@ -1,5 +1,7 @@
 # Déploiement Docker de Flight Analytics
 
+> Mise à jour du 12 décembre 2026 : l'image Spark compile désormais `graphx/src/main/scala/flight/GraphXJob.scala` avec le compilateur Scala de PySpark et exécute GraphX pendant le pipeline batch. Le job a été testé sur un graphe déterministe et sur le snapshot historique; détails dans [l'audit final](FINAL_COMPLETION_REPORT.md) et [la validation GraphX](05_GRAPH_VALIDATION.md). Les mentions GraphFrames ci-dessous décrivent les recettes antérieures.
+
 Docker Desktop 4.90.0, moteur Linux amd64 29.7.2 et Compose 5.5.1 ont été relevés sur le poste Windows avec WSL2. Le moteur disposait de 24 processeurs logiques et environ 15,2 Gio de RAM. Aucun GPU n'est requis.
 
 | Service | Image et responsabilité | Limite |

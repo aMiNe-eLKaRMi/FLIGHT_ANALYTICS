@@ -1,6 +1,6 @@
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .common import DATA, LIVE_SERVING, STREAM_ROOT, atomic_json
 
@@ -20,7 +20,7 @@ def publish_archives(only=None, live=False):
         try:
             archive = json.loads(path.read_text(encoding="utf-8-sig"))
             payload = archive["payload"]
-            stamp = datetime.fromtimestamp(payload["time"], timezone.utc).isoformat()
+            stamp = datetime.fromtimestamp(payload["time"], UTC).isoformat()
             zone = ", ".join(f"{number:g}" for number in archive["bbox"])
         except (ValueError, TypeError, KeyError, OSError) as error:
             if only:

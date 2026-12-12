@@ -16,11 +16,11 @@ COPY docker/spark-requirements.txt /tmp/spark-requirements.txt
 RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir -r /tmp/spark-requirements.txt
-COPY docker/graphframes.py /tmp/graphframes.py
-RUN python /tmp/graphframes.py
-ENV FLIGHT_JARS=/opt/flight/jars
+ENV FLIGHT_GRAPHX_JAR=/opt/flight/graphx/flight-graphx.jar
 COPY flight ./flight
+COPY graphx ./graphx
 COPY scripts ./scripts
 COPY tests ./tests
+RUN mkdir -p /opt/flight/graphx && python -m flight.graphx compile --output "$FLIGHT_GRAPHX_JAR"
 USER 10001:10001
 CMD ["python", "-m", "flight.batch"]

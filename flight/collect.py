@@ -82,7 +82,9 @@ class OpenSky:
                 raise RuntimeError(f"Authentification OpenSky HTTP {response.status_code}.")
             payload = response.json()
             self.token = payload["access_token"]
-            self.expires = time.monotonic() + max(0, int(payload.get("expires_in", 1800)) - 30)
+            lifetime = int(payload.get("expires_in", 1800))
+            self.expires = time.monotonic() + max(0, lifetime - 30)
+            LOG.info("Jeton OAuth2 OpenSky renouvelé; durée annoncée : %s s.", lifetime)
         return {"Authorization": f"Bearer {self.token}"}
 
     def capture(self, bbox, max_wait=120):

@@ -57,6 +57,8 @@ Le checkpoint Structured Streaming courant se trouve dans `data/docker-live/chec
 ```sh
 docker compose --profile tools run --rm tools python -m unittest discover -s tests -v
 docker compose --profile tools run --rm tools python scripts/test_spark.py
+docker compose --profile tools run --rm tools python scripts/test_graphx.py
+docker compose --profile tools run --rm tools python scripts/check_graphx_api.py
 docker compose --profile tools run --rm tools python scripts/smoke.py http://web:8080
 docker compose --profile tools run --rm tools python scripts/verify_container.py
 ```
@@ -71,7 +73,10 @@ GitHub Actions construit les images et teste un échantillon déterministe en co
 flowchart LR
     BTS[BTS et OurAirports] --> Batch[Spark batch ponctuel]
     Batch --> Parquet[(Parquet)]
-    Batch --> SQLite[(SQLite)]
+    Batch --> EdgeInput[Parquet des routes agrégées]
+    EdgeInput --> GraphX[Scala / Spark GraphX natif]
+    GraphX --> GraphParquet[Parquet routes, sommets, hubs]
+    GraphParquet --> SQLite[(SQLite)]
     Parquet --> Train[MLlib ponctuel]
     Train --> Model[Modèle et métriques]
     OpenSky --> Collector[Collecteur OAuth2]
@@ -82,7 +87,7 @@ flowchart LR
     API --> Web[Nginx et React]
 ```
 
-`flight/` contient les pipelines et l'API. `web/` contient React et Playwright. `docker/` contient les images et le proxy. `scripts/` et `tests/` contiennent la préparation et les vérifications. Le [rapport](RAPPORT.md) présente les 1 645 503 vols vérifiés, le F1 de 0,3525 et l'AUC ROC de 0,6171. La prédiction reste expérimentale.
+`flight/` contient les pipelines et l'API. `graphx/` contient le job Scala exécutant l'API native Apache Spark GraphX. `web/` contient React et Playwright. `docker/` contient les images et le proxy. `scripts/` et `tests/` contiennent la préparation et les vérifications. Le [rapport](RAPPORT.md) présente les 1 645 503 vols vérifiés. Le modèle final chargé par l'API est l'arbre de décision (F1 test 0,3514; ROC AUC 0,5995), retenu sur validation. La prédiction reste expérimentale.
 
 ## Démarrage sous Windows
 
@@ -142,9 +147,9 @@ python -m flight.stream --simulate
 
 Pour un autre échantillon, fournir des fichiers CSV BTS, JSON ou JSONL à `python -m flight.batch chemin1 chemin2`. Les champs minimaux et les alias sont dans `flight/batch.py`. Les valeurs de retard sont en minutes et les distances BTS en miles. Les dates sont des dates de service BTS et les heures prévues restent locales à l’aéroport de départ. Les lignes de la source d’origine sont conservées sur disque. Des dates supplémentaires se collectent avec la commande BTS suivie de l’année et du mois, puis en relançant le batch et le modèle.
 
-Le batch publie un manifeste après écriture des résultats. Une relance avec les mêmes entrées produit les mêmes indicateurs et crée un nouveau snapshot. L’API utilise le dernier snapshot complet. Chaque modèle est lié à son snapshot historique. Les snapshots précédents permettent de retrouver les résultats des exécutions antérieures et occupent de l’espace disque.
+Le batch publie un manifeste après écriture des résultats. Une relance avec les mêmes entrées produit les mêmes indicateurs et crée un nouveau snapshot. Le job Scala natif consomme le Parquet des routes construit par Spark SQL, puis écrit les poids, sommets, degrés et volumes de trafic. L’API utilise le dernier snapshot complet. Chaque modèle est lié à son snapshot historique. Les snapshots précédents permettent de retrouver les résultats des exécutions antérieures et occupent de l’espace disque.
 
-GraphFrames utilise deux JAR de version 0.11.0. S’ils se trouvent dans `data/jars`, Spark les utilise directement. Sinon, Spark les résout depuis Maven Central. Le nombre de fils Spark et la mémoire du pilote peuvent être ajustés avec `FLIGHT_SPARK_MASTER` et `FLIGHT_SPARK_MEMORY`. `FLIGHT_DATA` permet de choisir un autre répertoire de données.
+Le conteneur Spark compile `graphx/src/main/scala/flight/GraphXJob.scala` avec le compilateur Scala déjà inclus dans les JAR PySpark, puis exécute le JAR au cours du batch. Aucune installation Scala manuelle n'est nécessaire. Les identifiants GraphX sont attribués par ordre lexicographique des codes IATA. Les degrés comptent les routes distinctes; les colonnes de volumes somment les poids des arêtes. Le nombre de fils Spark et la mémoire du pilote peuvent être ajustés avec `FLIGHT_SPARK_MASTER` et `FLIGHT_SPARK_MEMORY`. `FLIGHT_DATA` permet de choisir un autre répertoire de données.
 
 ## Collecter et rejouer OpenSky
 
@@ -164,7 +169,7 @@ Pour démarrer la collecte continue intégrée, lancer `.\\start.ps1 -Live`. Pou
 - [BTS TranStats](https://www.transtats.bts.gov/) · historique de ponctualité des transporteurs déclarants américains.
 - [OpenSky REST API](https://openskynetwork.github.io/opensky-api/rest.html) · observations ADS-B utilisées pour la carte et le streaming.
 - [OurAirports](https://ourairports.com/data/) · noms et coordonnées des aéroports.
-- [GraphFrames](https://graphframes.io/02-quick-start/01-installation.html) · degrés du graphe orienté.
+- [Apache Spark GraphX](https://spark.apache.org/docs/latest/graphx-programming-guide.html) · graphe orienté distribué, degrés et agrégations de volumes.
 
 ## Vérification
 

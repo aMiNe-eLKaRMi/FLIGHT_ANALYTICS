@@ -6,7 +6,7 @@ import re
 import shutil
 import sqlite3
 from contextlib import asynccontextmanager, closing
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
@@ -255,6 +255,16 @@ def delays(selected: Filter, paging: Paging):
 @app.get(P + "/routes")
 def routes(selected: Filter, paging: Paging):
     where, args = selected
+    metadata = quality_data()
+    database = SERVING / (metadata["run"] + ".sqlite")
+    if not where:
+        result = paging.fetch("""
+            SELECT r.origin, r.destination, r.weight, a.latitude AS origin_lat, a.longitude AS origin_lon,
+                   b.latitude AS destination_lat, b.longitude AS destination_lon
+            FROM graph_routes r LEFT JOIN airports a ON a.code = r.origin
+            LEFT JOIN airports b ON b.code = r.destination ORDER BY r.weight DESC, r.origin, r.destination
+        """, filename=database)
+        return {**result, "graph_engine": "Apache Spark GraphX"}
     return paging.fetch(f"""
         WITH routes AS (SELECT origin, destination, SUM(flights) AS weight FROM daily{where}
                         GROUP BY origin,destination)
@@ -262,15 +272,18 @@ def routes(selected: Filter, paging: Paging):
                b.latitude AS destination_lat, b.longitude AS destination_lon
         FROM routes LEFT JOIN airports a ON a.code = origin LEFT JOIN airports b ON b.code = destination
         ORDER BY weight DESC, origin, destination
-    """, args)
+    """, args, database)
 
 
 @app.get(P + "/network")
 def network(paging: Paging):
-    return paging.fetch("""
-        SELECT h.code, name, incoming, outgoing, incoming + outgoing AS degree
+    metadata = quality_data()
+    result = paging.fetch("""
+        SELECT h.code, name, incoming, outgoing, degree, inbound_flights, outbound_flights, total_flights,
+               vertex_id
         FROM hubs h LEFT JOIN airports a ON h.code = a.code ORDER BY degree DESC, h.code
-    """)
+    """, filename=SERVING / (metadata["run"] + ".sqlite"))
+    return {**result, "graph_engine": "Apache Spark GraphX"}
 
 
 def model_data():
@@ -323,7 +336,7 @@ def live_services(store):
         payload = read_json(store / f"{component}.json")
         if payload:
             state.update({key: value for key, value in payload.items() if key != "heartbeat_at"})
-            age = (datetime.now(timezone.utc) - datetime.fromisoformat(payload["heartbeat_at"])).total_seconds()
+            age = (datetime.now(UTC) - datetime.fromisoformat(payload["heartbeat_at"])).total_seconds()
             if age > 45 and payload.get(component) != "arrêté":
                 state[component] = "état périmé"
     return state or None
@@ -352,7 +365,7 @@ def stream_status(paging: Paging, zone: str | None = Query(None, max_length=100)
     zones = {row["zone"] for row in query("SELECT DISTINCT zone FROM windows", filename=path)} if db_ready else set()
     live = read_json(store / "live.json") if store == SERVING else live_services(store)
     if live and live.get("heartbeat_at") and live["stream"] == "actif":
-        age = (datetime.now(timezone.utc) - datetime.fromisoformat(live["heartbeat_at"])).total_seconds()
+        age = (datetime.now(UTC) - datetime.fromisoformat(live["heartbeat_at"])).total_seconds()
         if age > max(90, 2 * live["interval"]):
             live = {**live, "collector": "état périmé", "stream": "état périmé"}
     return {**result, "snapshot": snapshots.get(zone) if zone else newest,
@@ -366,7 +379,7 @@ def stream_analytics(period: str = Query("now", pattern="^(now|5m|15m|30m|1h|6h|
     path = store / "stream.sqlite"
     seconds = {"now": 0, "5m": 300, "15m": 900, "30m": 1800,
                "1h": 3600, "6h": 21600, "24h": 86400}
-    now_utc = datetime.now(timezone.utc)
+    now_utc = datetime.now(UTC)
     snapshot = read_json(store / "positions.json")
     if zone:
         for file in (store / "positions").glob("*.json"):
@@ -409,7 +422,7 @@ def stream_analytics(period: str = Query("now", pattern="^(now|5m|15m|30m|1h|6h|
                 args = [zone] if zone else []
                 coverage = db.execute(f"SELECT MIN(start),MAX(latest),COUNT(*) FROM windows WHERE {where}", args).fetchone()
                 coverage_from, coverage_to, coverage_count = coverage[0], coverage[1], coverage[2]
-                recent_cutoff = datetime.fromtimestamp(now_utc.timestamp() - 86400, timezone.utc).isoformat().replace("+00:00", "Z")
+                recent_cutoff = datetime.fromtimestamp(now_utc.timestamp() - 86400, UTC).isoformat().replace("+00:00", "Z")
                 rows = [dict(row) for row in db.execute(
                     f"SELECT {','.join(select)} FROM windows WHERE {where} AND end>? ORDER BY start DESC",
                     (*args, recent_cutoff))]
@@ -417,9 +430,9 @@ def stream_analytics(period: str = Query("now", pattern="^(now|5m|15m|30m|1h|6h|
         if getattr(error, "sqlite_errorcode", None) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
             raise HTTPException(503, "Flux OpenSky momentanément occupé. Réessayez.") from error
         raise
-    coverage_start = datetime.fromisoformat(coverage_from.replace("Z", "+00:00")) if coverage_from else None
+    coverage_start = datetime.fromisoformat(coverage_from) if coverage_from else None
     coverage_seconds = max(0, (now_utc - coverage_start).total_seconds()) if coverage_start else 0
-    latest_dt = datetime.fromisoformat(coverage_to.replace("Z", "+00:00")) if coverage_to else None
+    latest_dt = datetime.fromisoformat(coverage_to) if coverage_to else None
     last_age = max(0, (now_utc - latest_dt).total_seconds()) if latest_dt else float("inf")
     recent_coverage = last_age <= max(600, 2 * int((service or {}).get("interval", 120)))
     available_periods = [{"value": key, "label": label,
@@ -430,7 +443,7 @@ def stream_analytics(period: str = Query("now", pattern="^(now|5m|15m|30m|1h|6h|
                             ("1h", "1 h", 3600), ("6h", "6 h", 21600), ("24h", "24 h", 86400))]
     cutoff = now_utc.timestamp() - seconds[period]
     selected_rows = ([rows[0]] if period == "now" and rows else
-                     [row for row in rows if datetime.fromisoformat(row["end"].replace("Z", "+00:00")).timestamp() > cutoff])
+                     [row for row in rows if datetime.fromisoformat(row["end"]).timestamp() > cutoff])
     points = []
     complete = True
     totals = {"events": 0, "invalid": 0}
@@ -471,7 +484,7 @@ def stream_analytics(period: str = Query("now", pattern="^(now|5m|15m|30m|1h|6h|
     points = [point for point in points if isinstance(point, dict)]
     if period != "now":
         points = [point for point in points if point.get("event_time") and
-                  datetime.fromisoformat(point["event_time"].replace("Z", "+00:00")).timestamp() >= cutoff]
+                  datetime.fromisoformat(point["event_time"]).timestamp() >= cutoff]
         ids = {point.get("icao24", "").lower() for point in points if point.get("icao24")}
         complete = complete and bool(selected_rows)
     airborne = sum(point.get("on_ground") is False for point in current_points)
@@ -488,7 +501,7 @@ def stream_analytics(period: str = Query("now", pattern="^(now|5m|15m|30m|1h|6h|
         selected_from = selected_to = latest
     else:
         selected_from = max(min((row["start"] for row in selected_rows), default=latest),
-                            datetime.fromtimestamp(cutoff, timezone.utc).isoformat().replace("+00:00", "Z"))
+                            datetime.fromtimestamp(cutoff, UTC).isoformat().replace("+00:00", "Z"))
         selected_to = max((row["latest"] for row in selected_rows), default=latest)
     return {"period": period, "zone": zone, "status": "no_data" if not rows and not snapshot else status,
             "service": service,
