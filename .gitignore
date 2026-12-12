@@ -10,6 +10,7 @@ conda-env/
 data/
 data-ci/
 data-ci-graphx/
+reports/SOUTENANCE/
 __pycache__/
 *.pyc
 node_modules/

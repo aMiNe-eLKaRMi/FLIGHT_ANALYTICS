@@ -110,12 +110,12 @@ Les tables `graph_routes`, `graph_vertices`, `hubs` et `graph_metrics` ont été
 |---|---:|---:|---|
 | Conformité technique officielle | 11 / 11 | **100 %** | Cas d'usage, spécifications, base, RDD, DataFrames, Spark SQL, Streaming, MLlib, GraphX, application et rapport vérifiés. Ce n'est pas une note. |
 | Réussite des tests comptabilisés | 46 / 46 | **100 %** | Python, Spark, fixture GraphX, frontend et fixture CI isolée; autres vérifications séparées. |
-| Exigences internes F01–F10/A01–A09 | 19 / 19 | **100 %** | État technique local et preuves, A08 conservant une réserve sur l'observation explicite naturelle du renouvellement. |
-| Obligations administratives | 0 / 4 vérifiables | **NON VÉRIFIABLE** | À confirmer par le groupe; exclues des taux techniques. |
+| Exigences internes F01–F10/A01–A09 | 19 / 19 | **100 %** | État technique local et preuves; A08 est confirmé par le renouvellement naturel et la capture ultérieure. |
+| Obligations administratives | 1 déclaré / 4 | **PARTIEL** | Quatre membres ont été nommés dans la consigne; trois autres démarches restent à confirmer et sont exclues des taux techniques. |
 
 | Obligation | État final |
 |---|---|
-| Membres du groupe (3–4 personnes) | NON VÉRIFIABLE — noms à compléter. |
+| Membres du groupe (3–4 personnes) | PASS — quatre membres déclarés par le groupe; les noms figurent dans le livrable local de soutenance. |
 | Validation du sujet par Pr. BENHADDI Meriem | NON VÉRIFIABLE — preuve à fournir par l'équipe. |
 | Présentations d'avancement pendant les séances | NON VÉRIFIABLE — traces à confirmer. |
 | Échéance de remise | NON VÉRIFIABLE — date officielle à confirmer. |
@@ -137,4 +137,4 @@ Les éléments techniquement corrigibles, dont GraphX, la publication API/fronte
 
 **Verdict : développement techniquement prêt à être arrêté et présenté.** Avant la remise institutionnelle, compléter les champs administratifs.
 
-**Commit d'intégration publié sur `origin/main` :** `b9015bbf2dd45a7ffbd2497ee201d7a0fb997a7c` (fast-forward confirmé; le rapport GitHub consigne le contrôle de publication).
+**Dernier commit GitHub vérifié avant la présente mise à jour :** `f6e22a0c617ce5e3a5eed9b1dd0f397fd7cd4c34`; l'intégration GraphX est incluse dans son parent `b9015bbf2dd45a7ffbd2497ee201d7a0fb997a7c`.
