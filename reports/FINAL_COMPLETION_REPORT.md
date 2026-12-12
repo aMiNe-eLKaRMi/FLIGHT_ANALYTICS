@@ -137,4 +137,4 @@ Les éléments techniquement corrigibles, dont GraphX, la publication API/fronte
 
 **Verdict : développement techniquement prêt à être arrêté et présenté.** Avant la remise institutionnelle, compléter les champs administratifs.
 
-**Dernier commit GitHub :** à renseigner après publication et vérification du hash distant.
+**Commit d'intégration publié sur `origin/main` :** `b9015bbf2dd45a7ffbd2497ee201d7a0fb997a7c` (fast-forward confirmé; le rapport GitHub consigne le contrôle de publication).
